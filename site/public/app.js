@@ -106,21 +106,23 @@ function initLifeReader() {
   if (!reader) return;
   lifeReaderChapters=[...document.querySelectorAll('#chapters .chapter')];
   const toc=$('#reader-toc');
-  toc.innerHTML=lifeReaderChapters.map((chapter,index)=>{
+  toc.innerHTML=`<div class="reader-toc-header"><strong>인생 리포트 목차</strong><span>읽고 싶은 PART를 선택하세요</span></div>${lifeReaderChapters.map((chapter,index)=>{
     const label=chapter.querySelector('.eyebrow')?.textContent?.trim()||`PART ${String(index+1).padStart(2,'0')}`;
     const title=chapter.querySelector('h3')?.textContent?.trim()||'';
     return `<button class="reader-toc-item" type="button" role="menuitem" data-reader-index="${index}"><span>${String(index+1).padStart(2,'0')}</span><strong>${escapeHtml(label)}</strong><small>${escapeHtml(title)}</small></button>`;
-  }).join('');
+  }).join('')}`;
   toc.querySelectorAll('.reader-toc-item').forEach(button=>button.addEventListener('click',()=>{
     showLifeChapter(button.dataset.readerIndex);
     toc.hidden=true;
     $('#reader-toc-toggle').setAttribute('aria-expanded','false');
+    $('#reader-part-title')?.focus?.({preventScroll:true});
   }));
   if (!reader.dataset.ready) {
     $('#reader-toc-toggle').addEventListener('click',()=>{
       const willOpen=toc.hidden;
       toc.hidden=!willOpen;
       $('#reader-toc-toggle').setAttribute('aria-expanded',String(willOpen));
+      if (willOpen) requestAnimationFrame(()=>toc.querySelector('.reader-toc-item.is-active')?.focus());
     });
     $('#reader-prev').addEventListener('click',()=>showLifeChapter(lifeReaderIndex-1));
     $('#reader-next').addEventListener('click',()=>showLifeChapter(lifeReaderIndex+1));
@@ -136,7 +138,23 @@ function initLifeReader() {
       sectionMenu.hidden=true;
       sectionToggle?.setAttribute('aria-expanded','false');
     }));
+    document.addEventListener('click',event=>{
+      if (!(event.target instanceof Node)) return;
+      if (!toc.hidden && !toc.contains(event.target) && event.target!==$('#reader-toc-toggle')) {
+        toc.hidden=true;
+        $('#reader-toc-toggle').setAttribute('aria-expanded','false');
+      }
+      if (sectionMenu && !sectionMenu.hidden && !sectionMenu.contains(event.target) && event.target!==sectionToggle) {
+        sectionMenu.hidden=true;
+        sectionToggle?.setAttribute('aria-expanded','false');
+      }
+    });
     document.addEventListener('keydown',event=>{
+      if (event.key==='Escape') {
+        if (!toc.hidden) { toc.hidden=true; $('#reader-toc-toggle').setAttribute('aria-expanded','false'); }
+        if (sectionMenu && !sectionMenu.hidden) { sectionMenu.hidden=true; sectionToggle?.setAttribute('aria-expanded','false'); }
+        return;
+      }
       if ($('#report')?.hidden || (event.target instanceof Element && event.target.matches('input,select,textarea,button,a,[contenteditable="true"]'))) return;
       if (event.key==='ArrowLeft') { event.preventDefault(); showLifeChapter(lifeReaderIndex-1); }
       if (event.key==='ArrowRight') { event.preventDefault(); showLifeChapter(lifeReaderIndex+1); }
