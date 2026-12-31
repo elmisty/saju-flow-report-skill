@@ -43,19 +43,19 @@ function sentenceParts(value) {
   return String(value ?? '').trim().match(/[^.!?。！？]+[.!?。！？]+|[^.!?。！？]+$/g)?.map(part=>part.trim()).filter(Boolean) || [];
 }
 
-function sectionCard(section) {
+function sectionCard(section,index,chapterLabel) {
   const leadSource=String(section.lead||section.content||'').trim();
   const leadParts=sentenceParts(leadSource);
   const leadPreview=leadParts.slice(0,2).join(' ') || leadSource;
   const remainingLead=leadParts.slice(2).join(' ');
   const subs=(section.subsections||[]).slice(0,3).map(item=>`<div class="mini-subsection"><strong>${escapeHtml(item.title)}</strong><p>${normalize(item.body)}</p></div>`).join('');
   const details=`${remainingLead?`<div class="detail-lead"><strong>이어지는 해석</strong><p>${normalize(remainingLead)}</p></div>`:''}${section.resultTitle?`<div class="result-title">${escapeHtml(section.resultTitle)}</div>`:''}${section.summary?`<div class="summary-note"><strong>요약하자면</strong><p>${normalize(section.summary)}</p></div>`:''}${subs}${section.evidence?`<div class="detail-note"><strong>사주에서는</strong><p>${normalize(section.evidence)}</p></div>`:''}`;
-  return `<article class="section-card"><h4>${escapeHtml(section.name)}</h4><p class="section-lead">${normalize(leadPreview)}</p>${details?`<details class="section-details"><summary>전체 해석과 근거 보기</summary>${details}</details>`:''}</article>`;
+  return `<article class="section-card card-news"><div class="card-news-meta"><span>${escapeHtml(chapterLabel||'LIFE REPORT')}</span><span>${String(index+1).padStart(2,'0')}</span></div><h4>${escapeHtml(section.name)}</h4><p class="section-lead">${normalize(leadPreview)}</p>${details?`<details class="section-details"><summary>전체 해석과 근거 보기</summary>${details}</details>`:''}</article>`;
 }
 
 function renderChapters(report) {
   const chapters=report.lifeReport.chapters.filter(chapter=>chapter.code!=='last_letter');
-  $('#chapters').innerHTML=chapters.map(chapter=>`<article class="chapter"><div class="eyebrow">${escapeHtml(chapter.label)}</div><h3>${escapeHtml(chapter.name)}</h3><p>${normalize(chapter.description)}</p>${chapter.hero?`<div class="chapter-hero"><p>${normalize(chapter.hero.intro)}</p><div class="hero-highlights">${chapter.hero.highlights.map(item=>`<div><strong>${escapeHtml(item.title)}</strong><span>${normalize(item.body)}</span></div>`).join('')}</div></div>`:''}<div class="section-cards">${chapter.sections.map(sectionCard).join('')}</div></article>`).join('');
+  $('#chapters').innerHTML=chapters.map(chapter=>`<article class="chapter"><div class="eyebrow">${escapeHtml(chapter.label)}</div><h3>${escapeHtml(chapter.name)}</h3><p>${normalize(chapter.description)}</p>${chapter.hero?`<div class="chapter-hero"><p>${normalize(chapter.hero.intro)}</p><div class="hero-highlights">${chapter.hero.highlights.map(item=>`<div><strong>${escapeHtml(item.title)}</strong><span>${normalize(item.body)}</span></div>`).join('')}</div></div>`:''}<div class="section-cards">${chapter.sections.map((section,index)=>sectionCard(section,index,chapter.label)).join('')}</div></article>`).join('');
 }
 
 function renderNewYear(report) {
