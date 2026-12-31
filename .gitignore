@@ -1,0 +1,4 @@
+site/*.pdf
+site/*.json
+site/node_modules/
+site/.env
