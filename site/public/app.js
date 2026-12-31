@@ -1,6 +1,10 @@
 const $ = selector => document.querySelector(selector);
 const escapeHtml = value => String(value ?? '').replace(/[&<>'"]/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[char]));
 const normalize = value => escapeHtml(value).replaceAll('\n','<br>');
+const reportDownloadName = value => {
+  const cleaned = String(value ?? '').normalize('NFKC').replace(/[\u0000-\u001f\u007f\\/:*?"<>|]/g, '').trim().replace(/\s+/g, ' ').slice(0, 25);
+  return cleaned || '사용자';
+};
 let currentPayload = null;
 let lifeReaderChapters = [];
 let lifeReaderIndex = 0;
@@ -278,9 +282,12 @@ $('#report-form').addEventListener('submit', async event => {
 $('#download-pdf').addEventListener('click', async () => {
   if (!currentPayload) return;
   const button=$('#download-pdf'); const label=button.querySelector('.button-label'); button.disabled=true; if(label) label.textContent='생성 중…'; else button.textContent='PDF 만드는 중…';
-  try { const response=await fetch('/api/pdf',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(currentPayload)}); if(!response.ok){const body=await response.json();throw new Error(body.error);} const blob=await response.blob(); const url=URL.createObjectURL(blob); const anchor=document.createElement('a');anchor.href=url;anchor.download='saju-flow-report-2027.pdf';anchor.click();URL.revokeObjectURL(url); }
+  try { const response=await fetch('/api/pdf',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(currentPayload)}); if(!response.ok){const body=await response.json();throw new Error(body.error);} const blob=await response.blob(); const url=URL.createObjectURL(blob); const anchor=document.createElement('a');anchor.href=url;anchor.download=`${reportDownloadName(currentPayload.name)}님의_사주리포트.pdf`;anchor.click();URL.revokeObjectURL(url); }
   catch(err){ alert(err.message); }
   finally { button.disabled=false; if(label) label.textContent='PDF'; else button.textContent='PDF 다운로드'; }
 });
+
+
+
 
 

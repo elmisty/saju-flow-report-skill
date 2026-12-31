@@ -13,6 +13,10 @@ const pdfScript = join(here, 'engine/scripts/generate-pdf.mjs');
 const port = Number(process.env.PORT || 8080);
 const targetYear = Number(process.env.TARGET_YEAR || 2027);
 const maxBodyBytes = Number(process.env.MAX_BODY_BYTES || 100_000);
+const safeReportName = value => {
+  const cleaned = String(value ?? '').normalize('NFKC').replace(/[\u0000-\u001f\u007f\\/:*?"<>|]/g, '').trim().replace(/\s+/g, ' ').slice(0, 25);
+  return cleaned || '사용자';
+};
 let pdfBusy = false;
 const securityHeaders = {
   'x-content-type-options': 'nosniff',
@@ -74,6 +78,7 @@ const sendPdf = async (res, payload) => {
   let folder;
   try {
     const report = buildReport(payload);
+    const downloadName = `${safeReportName(payload.name)}님의_사주리포트.pdf`;
     folder = await mkdtemp(join(tmpdir(), 'saju-flow-site-'));
     const reportPath = join(folder, 'report.json');
     const pdfPath = join(folder, 'report.pdf');
@@ -84,7 +89,7 @@ const sendPdf = async (res, payload) => {
     res.writeHead(200, {
       'content-type': 'application/pdf',
       'content-length': bytes.length,
-      'content-disposition': `attachment; filename="saju-flow-report-2027.pdf"`,
+      'content-disposition': `attachment; filename="saju-flow-report.pdf"; filename*=UTF-8''${encodeURIComponent(downloadName)}`,
       'cache-control': 'no-store'
     });
     res.end(bytes);
@@ -126,3 +131,5 @@ const server = createServer(async (request, response) => {
 });
 
 server.listen(port, '0.0.0.0', () => console.log(`Saju Flow report site listening on ${port}`));
+
+
