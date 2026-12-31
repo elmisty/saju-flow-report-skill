@@ -410,6 +410,39 @@ function buildChapterHero(groupCode, name, targetYear, current, seunFocus, d, l,
   return {intro:value.intro, highlights:value.highlights.map(([title,body]) => ({title,body}))};
 }
 
+function buildSectionResultTitle(code, name, targetYear, current, seunFocus, d, l, periods, evidence) {
+  const next = periods.daeun.find(item => item.startYear > current.startYear);
+  const titles = {
+    MANSE:`${evidence.dayMaster}의 중심 기운을 이해하면 나를 읽기 쉬워요`,
+    SELF_STRENGTH:`${d.strength}이 ${name}님의 오래가는 무기예요`,
+    SELF_PATTERN:`${l.cautionTrigger}을 알아차리면 반복의 고리가 느슨해져요`,
+    SELF_ENVIRONMENT:`${d.environment}에서 강점이 자연스럽게 살아나요`,
+    SELF_INNER_OUTER:'네 기둥이 바깥 역할과 나의 중심을 함께 보여줘요',
+    FLOW_LIFE_GRAPH:`${formatPeriod(current)}에는 오래 이어갈 조건을 만들어요`,
+    FLOW_3YEAR:`${targetYear}년 ${seunFocus?.ganzhi || '세운'}의 선택을 작게 시험해 보세요`,
+    FLOW_GOLDEN_OPEN:'작은 결과를 보여줄 때 기회의 문이 열려요',
+    FLOW_CRISIS:'무리하지 않는 한 단계가 막힘을 바꾸는 시작이에요',
+    BOND_DESTINY:'편안함과 재치가 함께 있는 사람이 오래 곁에 맞아요',
+    BOND_TIMING:`${targetYear}년의 배움과 협업이 인연의 대화를 넓혀줘요`,
+    BOND_CHARM:'자기 생각을 솔직하게 나누는 모습이 매력이에요',
+    BOND_MARRIAGE:`${formatPeriod(current)} 전후에 함께할 생활을 이야기하기 좋아요`,
+    MAP_CAREER:'자기 이름의 결과물을 만드는 길이 잘 맞아요',
+    MAP_WEALTH:`${formatPeriod(current)}에 쌓은 경험이 다음 재물 기반이 돼요`,
+    MAP_FAMILY:'함께 나누고 웃는 시간이 가정의 복이 돼요',
+    MAP_HEALTH:`${formatPeriod(current)}에는 생활 리듬과 휴식을 특히 살펴요`,
+    study:'직접 익히고 설명하며 실력을 보여주는 학습자예요',
+    relationship_people:`서로의 몫을 존중하는 사람이 ${name}님에게 힘이 돼요`,
+    career_turning_point:next ? `${next.startAge}~${next.endAge}세에 커리어의 큰 전환을 맞아요` : '다음 대운에 커리어의 큰 전환을 맞아요',
+    money_method:'재주와 결과물이 그대로 수익이 되는 쪽이에요',
+    decision_timing:'작은 결정은 지금, 큰 결정은 조건을 확인한 뒤 해요',
+    moving_environment:`${targetYear + 2}년에 배움과 안내자가 있는 환경으로 옮기는 흐름이 강해요`,
+    people_to_avoid:'대등하게 힘을 겨루는 관계는 거리를 조절해요',
+    lifetime_warning:'혼자 책임을 키우는 습관을 평생 경계해요',
+    LETTER:'지나온 힘을 믿고 잘하는 일을 다시 붙들어도 괜찮아요',
+  };
+  return titles[code] || `${name}님에게 맞는 선택의 기준을 함께 살펴봐요`;
+}
+
 function buildLifeReport(name, targetYear, pillars, evidence, periods) {
   const d = elementAdvice[evidence.dominantElement];
   const l = elementAdvice[evidence.lackingElement];
@@ -477,7 +510,7 @@ function buildLifeReport(name, targetYear, pillars, evidence, periods) {
         ? {code, name:sectionName, content:vipQuestions.find(item => item.code === code)?.answer || '', summary:'질문의 답을 생활 속 선택 기준으로 바꾸어보세요.', evidence:vipEvidence[code]}
         : {...sectionMap[code], ...(sectionDetails[code] || {})};
       const paragraphs = paragraphParts(base.content);
-      return {...base, lead:base.lead || paragraphs[0] || base.content, subsections:base.subsections || buildSubsections(code, base.content, base.summary, base.evidence, d, l, name)};
+      return {...base, resultTitle:base.resultTitle || buildSectionResultTitle(code, name, targetYear, current, seunFocus, d, l, periods, evidence), lead:base.lead || paragraphs[0] || base.content, subsections:base.subsections || buildSubsections(code, base.content, base.summary, base.evidence, d, l, name)};
     });
     return {code:group.code,label:group.label,name:group.name,description:group.description,hero,sections};
   });
