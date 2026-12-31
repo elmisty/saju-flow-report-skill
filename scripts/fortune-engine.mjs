@@ -274,6 +274,65 @@ function formatElementCounts(counts) {
 function formatDayMaster(dayStem, dayElement) {
   return `${dayStem}일간 · ${elementLabels[dayElement]}`;
 }
+const tenGodMeaning = {
+  비견:'나와 비슷한 힘, 자기주도성',
+  겁재:'경쟁과 협력, 공동 자원',
+  식신:'표현과 생산성, 결과물',
+  상관:'표현과 변화, 자유로운 시도',
+  편재:'기회와 유동성, 넓은 활동',
+  정재:'꾸준한 수입과 관리',
+  편관:'도전과 긴장, 책임',
+  정관:'자리와 규칙, 책임감',
+  편인:'직관과 탐구',
+  정인:'배움과 보호',
+};
+function explainTenGod(value) {
+  const labels = Array.isArray(value) ? value : [value || '확인되지 않은 십성'];
+  return labels.map(label => `${label}(${tenGodMeaning[label] || '나의 역할과 선택을 읽는 단서'})`).join(' · ');
+}
+function buildSinsal(pillars) {
+  const dayStem = pillars.day.stem;
+  const dayBranch = pillars.day.branch;
+  const branches = Object.values(pillars).map(item => item.branch);
+  const dayGroup = branches.includes(dayBranch)
+    ? (['申','子','辰'].includes(dayBranch) ? '申子辰' : ['寅','午','戌'].includes(dayBranch) ? '寅午戌' : ['巳','酉','丑'].includes(dayBranch) ? '巳酉丑' : '亥卯未')
+    : '申子辰';
+  const targets = {
+    천을귀인:{甲:['丑','未'],戊:['丑','未'],庚:['丑','未'],乙:['子','申'],己:['子','申'],丙:['亥','酉'],丁:['亥','酉'],壬:['卯','巳'],癸:['卯','巳'],辛:['寅','午']},
+    도화살:{'申子辰':'酉','寅午戌':'卯','巳酉丑':'午','亥卯未':'子'},
+    역마살:{'申子辰':'寅','寅午戌':'申','巳酉丑':'亥','亥卯未':'巳'},
+    화개살:{'申子辰':'辰','寅午戌':'戌','巳酉丑':'丑','亥卯未':'未'},
+  };
+  const active = [];
+  const nobleTarget = targets.천을귀인[dayStem] || [];
+  if (nobleTarget.some(branch => branches.includes(branch))) active.push({name:'천을귀인',meaning:'막막한 순간에 도움을 받을 수 있는 인연의 신호',branch:nobleTarget.find(branch => branches.includes(branch))});
+  for (const name of ['도화살','역마살','화개살']) {
+    const target = targets[name][dayGroup];
+    if (target && branches.includes(target)) {
+      const meanings = {도화살:'첫인상과 자연스러운 호감이 드러나는 신호',역마살:'이동과 새로운 환경에서 기회가 생기는 신호',화개살:'혼자 몰입하고 자기 세계를 깊게 만드는 신호'};
+      active.push({name,meaning:meanings[name],branch:target});
+    }
+  }
+  return {dayGroup, active, all:['천을귀인','도화살','역마살','화개살']};
+}
+function buildLifeRadar(evidence) {
+  const counts = evidence.counts.visible;
+  const values = {
+    wealth:scoreFor('금', counts, 4),
+    work:scoreFor('토', counts, 8),
+    relationship:scoreFor('목', counts, 0),
+    health:scoreFor('수', counts, -2),
+    study:scoreFor('화', counts, 2),
+  };
+  const items = [
+    {key:'wealth',label:'재물운',value:values.wealth,why:'기준을 세우고 반복 가능한 수입으로 연결하는 흐름',positives:['정리','축적'],negatives:['충동']},
+    {key:'work',label:'직업운',value:values.work,why:'맡은 일을 끝까지 책임지고 결과로 보여주는 흐름',positives:['완성도','책임'],negatives:['과부하']},
+    {key:'relationship',label:'연애운',value:values.relationship,why:'대화를 통해 속도를 맞출수록 안정되는 흐름',positives:['신뢰','대화'],negatives:['단정']},
+    {key:'health',label:'건강운',value:values.health,why:'생활 리듬을 일정하게 유지할수록 편안한 흐름',positives:['휴식','수면'],negatives:['무리']},
+    {key:'study',label:'학업운',value:values.study,why:'짧게 나누고 정리할 때 집중력이 살아나는 흐름',positives:['정리','집중'],negatives:['지연']},
+  ];
+  return {title:'나의 운세 레이더',bodyStrength:'중화',summary:'전체적으로 안정적이지만 관계와 일의 균형을 조절할 때 흐름이 더 편안해집니다.',items,top:items.reduce((a,b) => a.value > b.value ? a : b),low:items.reduce((a,b) => a.value < b.value ? a : b)};
+}
 function vipAnswer(code, context) {
   const {d, l, periods, name} = context;
   const answers = {
@@ -312,11 +371,33 @@ function buildLifeReport(name, targetYear, pillars, evidence, periods) {
   chapterData.MAP_WEALTH = chapter('MAP_WEALTH','큰돈이 들어오는 내 인생의 황금기',`돈은 큰 모험보다 기준을 좁히는 쪽에서 모입니다. ${elementLabels[evidence.dominantElement]}의 힘이 살아나는 대운을 기회로 삼되, 먼저 반복 가능한 수입 구조와 지출 기준을 만들어보세요.\n\n큰 금액의 시기를 단정하기보다, 돈이 새는 지점을 보이게 만드는 일이 가장 현실적인 준비입니다.`);
   chapterData.MAP_FAMILY = chapter('MAP_FAMILY','내 가정에 깃든 복과, 자녀와의 인연',`가족의 복은 혼자 많이 해내는 데서만 커지지 않습니다. 서로의 역할과 기대를 말로 확인할 때 관계가 더 편안해져요.\n\n자녀와 가까운 사람에게는 지시보다 선택 기준을 함께 세워주세요. 내가 먼저 솔직하게 말할수록 가족도 마음을 나누기 쉬워집니다.`);
   chapterData.MAP_HEALTH = chapter('MAP_HEALTH','건강을 가장 조심해야 할 결정적 시기',`몸의 신호를 예측이나 경고로 받아들이기보다, 생활 리듬을 조정하는 단서로 보세요.\n\n수면·식사·움직임을 한 번에 바꾸기보다 작은 회복 루틴부터 반복해보세요. 증상이나 진단은 반드시 의료진의 판단과 함께 확인해야 합니다.`);
+  const activeSinsal = evidence.sinsal.active.length
+    ? evidence.sinsal.active.map(item => `${item.name}(${item.meaning})`).join(', ')
+    : '이번 원국에서 뚜렷하게 확인되는 신살보다 오행 균형과 생활 리듬을 중심으로 살펴봅니다.';
+  const sectionDetails = {
+    MANSE:{summary:`${evidence.dayMaster}의 중심 기운과 오행 분포를 한눈에 이해하는 것이 첫 단계예요.`,evidence:`사주에서는 ${formatElementCounts(evidence.counts.visible)}의 분포와 ${explainTenGod(evidence.tenGods.day.branch)} 흐름을 함께 읽습니다.`},
+    SELF_STRENGTH:{summary:`${d.strength}을 꾸준히 사용할 수 있는 환경이 고구마님의 강점을 키워줍니다.`,evidence:`사주에서는 ${elementLabels[evidence.dominantElement]} 기운이 ${d.strength}과 연결되고, ${explainTenGod(evidence.tenGods.day.branch)}이 결과물을 만드는 힘을 보탭니다.`},
+    SELF_PATTERN:{summary:`반복되는 패턴을 없애기보다, 시작 전에 멈출 기준을 만들어두면 흐름이 달라져요.`,evidence:`사주에서는 ${elementLabels[evidence.lackingElement]} 균형과 ${explainTenGod(evidence.tenGods.month.stem)}의 흐름을 함께 살펴 반복되는 선택의 이유를 읽습니다.`},
+    SELF_ENVIRONMENT:{summary:`잘 맞는 환경을 찾는 일은 운을 기다리는 것보다 생활의 조건을 조정하는 일이에요.`,evidence:`사주에서는 월주의 환경 기운과 ${explainTenGod(evidence.tenGods.month.branch)}의 역할이 일하는 방식과 주변 관계에 영향을 줍니다.`},
+    SELF_INNER_OUTER:{summary:`네 기둥을 따로 외우기보다 바깥 역할·환경·중심·계획으로 나누어 보면 이해가 쉬워집니다.`,evidence:`사주에서는 년주 ${pillars.year.ganzhi}, 월주 ${pillars.month.ganzhi}, 일주 ${pillars.day.ganzhi}, 시주 ${pillars.hour.ganzhi}를 네 축으로 읽습니다.`},
+    FLOW_LIFE_GRAPH:{summary:`대운은 약 10년 단위로 달라지는 인생의 큰 흐름이에요.`,evidence:`사주에서는 ${periods.direction}으로 시작한 대운과 현재 ${formatPeriod(current)}을 기준으로 생활의 우선순위를 살펴봅니다.`},
+    FLOW_3YEAR:{summary:`세운은 매년 달라지는 분위기라서 앞뒤 해와 함께 볼 때 방향이 선명해져요.`,evidence:`사주에서는 ${targetYear - 1}년·${targetYear}년·${targetYear + 1}년의 세운을 나란히 놓고 선택의 변화를 읽습니다.`},
+    FLOW_GOLDEN_OPEN:{summary:`기회는 기다리는 동안보다 작은 결과를 세상에 보여줄 때 더 분명해집니다.`,evidence:`사주에서는 현재 대운과 ${seunFocus?.ganzhi || '올해 세운'}의 오행이 ${elementLabels[evidence.dominantElement]} 강점을 얼마나 살리는지 확인합니다.`},
+    FLOW_CRISIS:{summary:`막힘은 부족함의 증거가 아니라 지금의 방식과 리듬을 조정하라는 신호일 수 있어요.`,evidence:`사주에서는 ${elementLabels[evidence.lackingElement]}이 약하게 보이는 부분을 생활 습관과 선택 기준으로 보완합니다.`},
+    BOND_DESTINY:{summary:`오래 가는 인연은 나의 생활 리듬을 존중하고 함께 기준을 만들 수 있는 사람에게서 시작돼요.`,evidence:`사주에서는 일지 ${pillars.day.branch}와 ${explainTenGod(evidence.tenGods.day.branch)}을 관계의 기본 태도로 읽습니다.`},
+    BOND_TIMING:{summary:`인연의 시기는 특정 날짜보다 반복해서 만나는 환경과 대화의 리듬으로 드러납니다.`,evidence:`사주에서는 ${formatPeriod(current)}과 ${seunFocus?.ganzhi || '올해 세운'}의 관계 흐름, 그리고 ${activeSinsal}을 함께 살펴봅니다.`},
+    BOND_CHARM:{summary:`매력은 새로 만드는 것보다 이미 가진 태도를 편안하게 보여줄 때 자연스럽게 드러나요.`,evidence:`사주에서는 ${activeSinsal}이 첫인상과 도움의 관계를 읽는 단서가 됩니다.`},
+    BOND_MARRIAGE:{summary:`결혼은 시기를 맞히는 일보다 함께 살아갈 역할과 생활 조건을 확인하는 일이 먼저예요.`,evidence:`사주에서는 일지와 대운·세운의 관계 변화를 함께 보며 특정 연도를 단정하지 않습니다.`},
+    MAP_CAREER:{summary:`자기 이름으로 결과를 만들고 완성도를 보여줄 때 전문성이 오래 쌓입니다.`,evidence:`사주에서는 ${explainTenGod(evidence.tenGods.month.stem)}과 ${explainTenGod(evidence.tenGods.month.branch)}의 조합을 일하는 방식과 책임감의 근거로 읽습니다.`},
+    MAP_WEALTH:{summary:`재물은 큰 모험보다 반복 가능한 수입과 지출 기준을 만들 때 안정적으로 쌓여요.`,evidence:`사주에서는 ${explainTenGod(evidence.tenGods.year.stem)}과 ${explainTenGod(evidence.tenGods.hour.stem)}을 돈을 관리하고 기회를 잡는 태도의 단서로 살펴봅니다.`},
+    MAP_FAMILY:{summary:`가족의 복은 한 사람이 모두 감당하는 데서보다 각자의 성장을 존중할 때 깊어져요.`,evidence:`사주에서는 일지 ${pillars.day.branch}와 ${explainTenGod(evidence.tenGods.day.branch)}을 가까운 관계와 가정의 분위기로 읽습니다.`},
+    MAP_HEALTH:{summary:`건강은 특정 결과를 단정하기보다 매일의 수면·식사·움직임을 조정하는 방향으로 살펴봅니다.`,evidence:`사주에서는 ${formatElementCounts(evidence.counts.visible)}의 균형과 ${elementLabels[evidence.lackingElement]} 생활 리듬을 예방적 관리의 단서로 봅니다.`},
+  };
   const vipQuestions = POURI_LIFE_CHAPTERS.at(-1).sections.map(([code, question]) => ({code, question, answer:vipAnswer(code,{d:{...d,element:evidence.dominantElement},l,periods,name})}));
   const sectionMap = {...chapterData};
   const chapters = POURI_LIFE_CHAPTERS.map(group => ({code:group.code,label:group.label,name:group.name,description:group.description,sections:group.sections.map(([code, name]) => code === 'study' || code === 'relationship_people' || code === 'career_turning_point' || code === 'money_method' || code === 'decision_timing' || code === 'moving_environment' || code === 'people_to_avoid' || code === 'lifetime_warning'
-    ? {code,name,content:vipQuestions.find(item => item.code === code)?.answer}
-    : sectionMap[code])}));
+    ? {code,name,content:vipQuestions.find(item => item.code === code)?.answer,summary:'질문의 답을 생활 속 선택 기준으로 바꾸어보세요.'}
+    : {...sectionMap[code],...(sectionDetails[code] || {})})}));
   return {
     title:'인생 리포트',
     summary:`${name}님은 ${evidence.dayMaster} 기운을 중심으로, ${d.strength}이 살아날 때 가장 편안하게 결과를 쌓을 수 있어요.`,
@@ -329,6 +410,7 @@ function buildLifeReport(name, targetYear, pillars, evidence, periods) {
     relationships:[chapterData.BOND_DESTINY.content,chapterData.BOND_TIMING.content,chapterData.BOND_CHARM.content],
     careerWealthHealth:[chapterData.MAP_CAREER.content,chapterData.MAP_WEALTH.content,chapterData.MAP_HEALTH.content],
     vipQuestions,
+    radar:buildLifeRadar(evidence),
     closing:`이번 리포트에서 가장 중요한 문장은 ${d.action}입니다. 오늘의 선택을 짧게 기록해두고 다음 달에 다시 확인해보세요.`,
     pouriStructure:{reportTypeCode:'LIFE_REPORT_V3',headline:'나만을 위한 맞춤 인생 리포트',chapterCount:6,chapters:POURI_LIFE_CHAPTERS.map(({code,label,name}) => ({code,label,name}))},
   };
@@ -397,6 +479,7 @@ function generateReports(input) {
     dominant:elementLabels[rank[0]],
     lacking:elementLabels[rank.at(-1)],
     dayMaster:formatDayMaster(dayStem, dayElement),
+    sinsal:buildSinsal(pillars),
     tenGods:{year:{stem:translateTenGod(calendar.eightChar.getYearShiShenGan()),branch:translateTenGod(calendar.eightChar.getYearShiShenZhi())},month:{stem:translateTenGod(calendar.eightChar.getMonthShiShenGan()),branch:translateTenGod(calendar.eightChar.getMonthShiShenZhi())},day:{stem:'일주',branch:translateTenGod(calendar.eightChar.getDayShiShenZhi())},hour:{stem:translateTenGod(calendar.eightChar.getTimeShiShenGan()),branch:translateTenGod(calendar.eightChar.getTimeShiShenZhi())}},
   };
   const periods = buildPeriods(meta, calendar, pillars);

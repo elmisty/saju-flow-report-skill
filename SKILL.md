@@ -26,6 +26,9 @@ Preserve the observed Pouri-aligned chapter order.
 - Life report uses `PART I` through `PART IV` and `VIP들이 물었던 8가지 질문`.
 - New-year report uses `총운`, `재물운`, `애정운`, `직장·명예운`, `건강운`, `인간관계·가족운`, `월별 운세`, and `편지·행운`.
 - Keep Korean labels and period terminology from the generated JSON. Use concrete, reversible recommendations.
+- Include a `나의 운세 지도` radar section with five readable axes. Explain the strongest and weakest axes in one sentence each.
+- For life-report sections, render `사주에서는` evidence and a short `요약하자면` paragraph when those fields exist. Use the calculated 십성 and 신살 as supporting clues, with a plain-language meaning beside each term.
+- Keep machine-readable `code` values inside JSON for downstream use, but never print section codes such as `MANSE` or `SELF_STRENGTH` in the user-facing report or PDF.
 
 Private Pouri prose, scores and internal calculation code are unavailable. Match the observed information architecture and presentation cues. Do not claim official Pouri output or identical private scoring.
 
@@ -39,7 +42,7 @@ Use approachable Korean endings such as `~해요`, `~좋습니다`, and `~함께
 
 When the user requests a report or a PDF, generate the JSON first and then run `node scripts/generate-pdf.mjs REPORT.json OUTPUT.pdf`.
 
-The PDF renderer uses the bundled `scripts/build-pouri-pdf.mjs` template and local headless Chrome. It creates an A4, 12-page report with a dark coffee cover, cream and sand pages, gold accents, rounded cards, tables and the observed chapter hierarchy. The page plan and palette are documented in [references/pdf-design.md](references/pdf-design.md). Review the resulting PDF visually when the environment provides a PDF renderer. If Chrome is unavailable, keep the generated HTML path from the error and report the dependency clearly.
+The PDF renderer uses the bundled `scripts/build-pouri-pdf.mjs` template and local headless Chrome. It creates an A4, 12-page report with a dark coffee cover, cream and sand pages, gold accents, rounded cards, tables, a five-axis 운세 레이더 차트, `사주에서는` evidence blocks and `요약하자면` summaries. The page plan and palette are documented in [references/pdf-design.md](references/pdf-design.md). Review the resulting PDF visually when the environment provides a PDF renderer. If Chrome is unavailable, keep the generated HTML path from the error and report the dependency clearly.
 
 ## Interpretation and safety
 

@@ -5,10 +5,10 @@ The PDF template is designed from the publicly observed Pouri report hierarchy a
 ## Page map
 
 1. Dark cover with name, report title, birth date and calendar type
-2. `PART I · SELF PORTRAIT` with four pillars and five-element evidence
+2. `PART I · SELF PORTRAIT` with four pillars, five-element evidence and a five-axis 운세 레이더
 3. `PART II · LIFE FLOW` with Daewoon and adjacent Sewoon rows
 4. Twelve Wolwoon cards and monthly guidance
-5–8. Life-report chapters for self, relationships, work and life direction
+5–8. Life-report chapters for self, relationships, work and life direction. Each section keeps the user-facing title, `사주에서는` evidence and `요약하자면` summary while hiding machine section codes.
 9. VIP eight-question cards
 10. 2027 new-year overview, scores and five topic cards
 11. 2027 monthly table and topic summaries
