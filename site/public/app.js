@@ -4,6 +4,8 @@ const normalize = value => escapeHtml(value).replaceAll('\n','<br>');
 let currentPayload = null;
 let lifeReaderChapters = [];
 let lifeReaderIndex = 0;
+let reportSections = [];
+let reportSectionIndex = 0;
 
 function formPayload(form) {
   const data = new FormData(form);
@@ -144,31 +146,63 @@ function renderNewYear(report) {
   $('#newyear').innerHTML=`<div class="newyear-hero"><div class="eyebrow">THE FIRST SCENE OF 2027</div><h3>총운</h3><p>${normalize(fortune.overall)}</p><p class="muted">${normalize(fortune.chapters[0]?.content?.opportunity||'')}</p></div><div class="scores">${scores}</div><div class="fortune-grid">${cards}</div>`;
 }
 
-function initReportNav() {
-  const nav=document.querySelector('.report-nav');
-  if (!nav || nav.dataset.ready) return;
-  const links=[...nav.querySelectorAll('.report-nav-link')];
-  const targets=links.map(link=>document.querySelector(link.getAttribute('href'))).filter(Boolean);
-  const activate=id=>links.forEach(link=>{
-    const active=link.getAttribute('href')===`#${id}`;
+function updateReportSectionUi() {
+  const total=reportSections.length;
+  if (!total) return;
+  const links=[...document.querySelectorAll('.report-nav-link')];
+  const index=Math.max(0,Math.min(reportSectionIndex,total-1));
+  reportSections.forEach((section,sectionIndex)=>{
+    const active=sectionIndex===index;
+    section.hidden=!active;
+    section.classList.toggle('is-section-active',active);
+    section.setAttribute('aria-hidden',String(!active));
+  });
+  links.forEach((link,linkIndex)=>{
+    const active=linkIndex===index;
     link.classList.toggle('is-active',active);
     if(active) link.setAttribute('aria-current','location'); else link.removeAttribute('aria-current');
   });
-  links.forEach(link=>link.addEventListener('click',()=>activate(link.getAttribute('href').slice(1))));
-  if ('IntersectionObserver' in window) {
-    const observer=new IntersectionObserver(entries=>{
-      const visible=entries.filter(entry=>entry.isIntersecting).sort((a,b)=>a.boundingClientRect.top-b.boundingClientRect.top);
-      if (visible[0]) activate(visible[0].target.id);
-    },{rootMargin:'-120px 0px -58% 0px',threshold:[0,.1,.4]});
-    targets.forEach(target=>observer.observe(target));
+  const names=['명식과 흐름','인생 리포트','2027 신년운세'];
+  const ordinal=String(index+1).padStart(2,'0');
+  const totalLabel=String(total).padStart(2,'0');
+  $('#report-section-name').textContent=names[index]||'';
+  $('#report-section-progress-label').textContent=`${ordinal} / ${totalLabel}`;
+  $('#report-section-progress-fill').style.width=`${((index+1)/total)*100}%`;
+  $('#report-section-prev').disabled=index===0;
+  $('#report-section-next').disabled=index===total-1;
+  document.body.classList.toggle('reader-section-life',index===1);
+}
+
+function showReportSection(index,scroll=true) {
+  if (!reportSections.length) return;
+  reportSectionIndex=Math.max(0,Math.min(Number(index)||0,reportSections.length-1));
+  if (reportSectionIndex===1 && lifeReaderChapters.length) showLifeChapter(0,false);
+  updateReportSectionUi();
+  if (scroll) reportSections[reportSectionIndex].scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+function initReportSections() {
+  const nav=document.querySelector('.report-nav');
+  reportSections=['#dashboard-section','#life-chapters','#newyear-section'].map(selector=>document.querySelector(selector)).filter(Boolean);
+  if (!nav || reportSections.length!==3) return;
+  $('#report').classList.add('report-section-reader-active');
+  if (!nav.dataset.sectionReady) {
+    [...nav.querySelectorAll('.report-nav-link')].forEach((link,index)=>link.addEventListener('click',event=>{
+      event.preventDefault();
+      showReportSection(index);
+    }));
+    $('#report-section-prev').addEventListener('click',()=>showReportSection(reportSectionIndex-1));
+    $('#report-section-next').addEventListener('click',()=>showReportSection(reportSectionIndex+1));
+    nav.dataset.sectionReady='true';
   }
-  nav.dataset.ready='true';
+  reportSectionIndex=0;
+  showReportSection(0,false);
 }
 
 function renderReport(report) {
   $('#report-name').textContent=report.input.name;
   $('#report-meta').textContent=`${report.input.normalizedBirth.year}.${String(report.input.normalizedBirth.month).padStart(2,'0')}.${String(report.input.normalizedBirth.day).padStart(2,'0')} · ${report.input.gender==='M'?'남성':'여성'} · ${report.input.calendarType==='SOLAR'?'양력':'음력'}`;
-  renderPillars(report); renderRadar(report.lifeReport.radar); renderTables(report); renderChapters(report); renderNewYear(report); initReportNav();
+  renderPillars(report); renderRadar(report.lifeReport.radar); renderTables(report); renderChapters(report); renderNewYear(report); initReportSections();
   $('#intro').hidden=true; $('#report').hidden=false; window.scrollTo({top:0,behavior:'smooth'});
 }
 

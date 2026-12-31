@@ -53,11 +53,18 @@
       </div>
 
       <nav class="report-nav" aria-label="리포트 빠른 이동">
-        <a class="report-nav-link is-active" href="#dashboard"><span>01</span><strong>명식과 흐름</strong><small>기질 · 운의 지도</small></a>
+        <a class="report-nav-link is-active" href="#dashboard-section"><span>01</span><strong>명식과 흐름</strong><small>기질 · 운의 지도</small></a>
         <a class="report-nav-link" href="#life-chapters"><span>02</span><strong>인생 리포트</strong><small>카드뉴스로 읽기</small></a>
         <a class="report-nav-link" href="#newyear-section"><span>03</span><strong>2027 신년운세</strong><small>달마다 고르기</small></a>
       </nav>
 
+      <div class="report-section-toolbar" aria-label="리포트 섹션 이동" aria-live="polite">
+        <div class="report-section-copy"><span class="report-section-kicker">REPORT FLOW</span><strong id="report-section-name">명식과 흐름</strong></div>
+        <div class="report-section-progress"><span id="report-section-progress-label">01 / 03</span><div class="report-section-progress-track" aria-hidden="true"><span id="report-section-progress-fill"></span></div></div>
+        <div class="report-section-actions"><button id="report-section-prev" class="report-section-button" type="button">이전 섹션</button><button id="report-section-next" class="report-section-button primary" type="button">다음 섹션</button></div>
+      </div>
+
+      <section id="dashboard-section" class="report-section-page" aria-label="명식과 흐름">
       <div class="dashboard-grid" id="dashboard">
         <article class="panel pillars-panel"><div class="eyebrow">FOUR PILLARS</div><h3>타고난 명식</h3><div id="pillars" class="pillars"></div></article>
         <article class="panel element-panel"><div class="eyebrow">FIVE ELEMENTS</div><h3>오행의 분포</h3><div id="elements"></div><p id="element-note" class="muted"></p></article>
@@ -68,8 +75,9 @@
       <article class="panel flow-panel"><div class="section-heading"><div><div class="eyebrow">LIFE FLOW</div><h3>대운과 세운</h3></div><span id="daeun-badge" class="badge"></span></div><div class="tables"><div><h4>대운</h4><div class="table-scroll"><table id="daeun-table"></table></div></div><div><h4>2027년을 둘러싼 세운</h4><div class="table-scroll"><table id="seun-table"></table></div></div></div></article>
 
       <article class="panel month-panel"><div class="section-heading"><div><div class="eyebrow">WOLWOON · 2027</div><h3>열두 달의 리듬</h3></div><span class="badge">집중 · 보완 · 조율</span></div><div id="months" class="month-grid"></div></article>
+      </section>
 
-      <section id="life-chapters" class="chapter-section"><div class="eyebrow">LIFE REPORT</div><h2>나라는 사람부터 마지막 장면까지</h2><div id="life-reader" class="life-reader">
+      <section id="life-chapters" class="chapter-section report-section-page" aria-label="인생 리포트" hidden><div class="eyebrow">LIFE REPORT</div><h2>나라는 사람부터 마지막 장면까지</h2><div id="life-reader" class="life-reader">
         <div class="reader-toolbar-wrap">
           <div class="reader-toolbar" aria-label="인생 리포트 탐색">
             <div class="reader-toolbar-copy"><span id="reader-part-label" class="reader-part-label">PART 01</span><strong id="reader-part-title">나라는 사람</strong></div>
@@ -86,7 +94,7 @@
         </div>
       </div></section>
 
-      <section id="newyear-section" class="newyear-section"><div class="eyebrow">NEW YEAR FORTUNE · 2027</div><h2>2027년을 위한 맞춤 신년운세</h2><div id="newyear"></div></section>
+      <section id="newyear-section" class="newyear-section report-section-page" aria-label="2027 신년운세" hidden><div class="eyebrow">NEW YEAR FORTUNE · 2027</div><h2>2027년을 위한 맞춤 신년운세</h2><div id="newyear"></div></section>
     </section>
   </main>
 
