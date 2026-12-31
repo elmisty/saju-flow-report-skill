@@ -14,6 +14,19 @@ function formPayload(form) {
   return { name:data.get('name'), gender:data.get('gender'), calendarType:data.get('calendarType'), year, month, day, hour, minute, timeZone:data.get('timeZone') };
 }
 
+const birthTimeInput = document.querySelector('input[name="time"]');
+if (birthTimeInput) {
+  birthTimeInput.addEventListener('input', () => {
+    const digits = birthTimeInput.value.replace(/\D/g, '').slice(0, 4);
+    birthTimeInput.value = digits.length > 2 ? `${digits.slice(0, 2)}:${digits.slice(2)}` : digits;
+    birthTimeInput.setCustomValidity('');
+  });
+  birthTimeInput.addEventListener('blur', () => {
+    const value = birthTimeInput.value.trim();
+    const valid = /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(value);
+    birthTimeInput.setCustomValidity(valid ? '' : '출생 시각을 24시간 HH:mm 형식으로 입력해 주세요.');
+  });
+}
 function renderPillars(report) {
   const labels = {year:'년주', month:'월주', day:'일주', hour:'시주'};
   $('#pillars').innerHTML = Object.entries(report.evidence.pillars).map(([key, value]) => `<div class="pillar"><span>${labels[key]}</span><strong>${escapeHtml(value.ganzhi)}</strong><small>${escapeHtml(value.stem)} · ${escapeHtml(value.branch)}</small></div>`).join('');
