@@ -30,7 +30,7 @@
           <label>성별<select name="gender" required><option value="M">남성</option><option value="F">여성</option></select></label>
           <label>달력 종류<select name="calendarType"><option value="SOLAR">양력</option><option value="LUNAR">음력</option></select></label>
           <label>생년월일<input name="date" type="date" required></label>
-          <label>출생 시각<input name="time" type="time" required></label>
+          <label>출생 시각 (24시간)<input name="time" type="text" inputmode="numeric" pattern="(?:[01]\d|2[0-3]):[0-5]\d" placeholder="예: 02:50" maxlength="5" required></label>
           <label>시간대<select name="timeZone"><option value="Asia/Seoul">Asia/Seoul</option><option value="UTC">UTC</option></select></label>
         </div>
         <button class="primary" type="submit">내 리포트 열어보기</button>
