@@ -241,6 +241,8 @@ input,select{height:57px}
 .report-section-actions{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:7px}
 .report-pdf-button{background:#f0e1d1;color:#6d4b33}
 .report-section-button{min-height:36px;border:1px solid #d9b998;border-radius:10px;background:#fffaf4;color:#6f4f3c;padding:8px 12px;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap}
+.report-section-button{min-height:40px;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.report-button-icon{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .report-section-button.primary{margin-top:0;background:var(--coffee);color:#fff6ed;border-color:var(--coffee)}
 .report-section-button:hover:not(:disabled){background:#f4e5d6;border-color:#cda882;transform:translateY(-1px)}
 .report-section-button.primary:hover:not(:disabled){background:#553831;color:#fff6ed}
@@ -273,6 +275,8 @@ body.reader-section-life #report.report-section-reader-active .reader-toolbar-co
   .report-section-progress{grid-column:1 / -1;grid-row:2;justify-content:space-between}
   .report-section-progress-track{flex:1;width:auto}
   .report-section-actions{justify-self:end}
+  .report-section-button{width:40px;padding:8px}
+  .report-section-button .button-label{display:none}
   .report-section-copy strong{font-size:16px}
   body.reader-section-life #report.report-section-reader-active .report-nav{top:68px}
   body.reader-section-life #report.report-section-reader-active .reader-toolbar-wrap{top:68px}

@@ -234,8 +234,8 @@ $('#report-form').addEventListener('submit', async event => {
 
 $('#download-pdf').addEventListener('click', async () => {
   if (!currentPayload) return;
-  const button=$('#download-pdf'); button.disabled=true; button.textContent='PDF 만드는 중…';
+  const button=$('#download-pdf'); const label=button.querySelector('.button-label'); button.disabled=true; if(label) label.textContent='생성 중…'; else button.textContent='PDF 만드는 중…';
   try { const response=await fetch('/api/pdf',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(currentPayload)}); if(!response.ok){const body=await response.json();throw new Error(body.error);} const blob=await response.blob(); const url=URL.createObjectURL(blob); const anchor=document.createElement('a');anchor.href=url;anchor.download='saju-flow-report-2027.pdf';anchor.click();URL.revokeObjectURL(url); }
   catch(err){ alert(err.message); }
-  finally { button.disabled=false; button.textContent='PDF 다운로드'; }
+  finally { button.disabled=false; if(label) label.textContent='PDF'; else button.textContent='PDF 다운로드'; }
 });
