@@ -212,16 +212,16 @@ function showReportSection(index,scroll=true) {
 function initReportSections() {
   const nav=document.querySelector('.report-nav');
   reportSections=['#dashboard-section','#life-chapters','#newyear-section'].map(selector=>document.querySelector(selector)).filter(Boolean);
-  if (!nav || reportSections.length!==3) return;
+  if (reportSections.length!==3) return;
   $('#report').classList.add('report-section-reader-active');
-  if (!nav.dataset.sectionReady) {
-    [...nav.querySelectorAll('.report-nav-link')].forEach((link,index)=>link.addEventListener('click',event=>{
+  if (!$('#report').dataset.sectionReady) {
+    nav?.querySelectorAll('.report-nav-link').forEach((link,index)=>link.addEventListener('click',event=>{
       event.preventDefault();
       showReportSection(index);
     }));
     $('#report-section-prev').addEventListener('click',()=>showReportSection(reportSectionIndex-1));
     $('#report-section-next').addEventListener('click',()=>showReportSection(reportSectionIndex+1));
-    nav.dataset.sectionReady='true';
+    $('#report').dataset.sectionReady='true';
   }
   reportSectionIndex=0;
   showReportSection(0,false);

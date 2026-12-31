@@ -233,7 +233,7 @@ input,select{height:57px}
 /* report section reader */
 .report-section-page[hidden]{display:none!important}
 .report-section-page{scroll-margin-top:156px;animation:reader-section-in .28s ease both}
-.report-section-toolbar{position:sticky;top:142px;z-index:8;display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:18px;margin:18px 0 20px;padding:12px 16px;border:1px solid #dfcbb8;border-radius:16px;background:rgba(255,250,244,.94);box-shadow:0 10px 24px rgba(79,55,43,.08);backdrop-filter:blur(14px)}
+.report-section-toolbar{position:sticky;top:78px;z-index:8;display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:18px;margin:18px 0 20px;padding:12px 16px;border:1px solid #dfcbb8;border-radius:16px;background:rgba(255,250,244,.94);box-shadow:0 10px 24px rgba(79,55,43,.08);backdrop-filter:blur(14px)}
 .report-section-copy{display:flex;align-items:center;gap:12px;min-width:0}
 .report-section-kicker{font-size:10px;letter-spacing:.16em;color:var(--gold);font-weight:700;white-space:nowrap}
 .report-section-copy strong{font-family:"Noto Serif KR",serif;font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -273,7 +273,7 @@ body.reader-section-life #report.report-section-reader-active .reader-toolbar-co
 .reader-section-menu-item:hover,.reader-section-menu-item.is-active{background:#f6e9dc;border-color:#dfc3a8}
 .reader-section-menu-item.is-active span{background:var(--coffee);color:#fffaf4}
 @media(max-width:800px){
-  .report-section-toolbar{top:126px;grid-template-columns:1fr auto;gap:10px;padding:10px 12px}
+  .report-section-toolbar{top:78px;grid-template-columns:1fr auto;gap:10px;padding:10px 12px}
   .report-section-progress{grid-column:1 / -1;grid-row:2;justify-content:space-between}
   .report-section-progress-track{flex:1;width:auto}
   .report-section-actions{justify-self:end}
