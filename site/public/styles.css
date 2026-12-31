@@ -86,13 +86,13 @@
   .fortune-card{min-height:0;padding:22px}
 }
 /* elevated card polish */
-.section-cards{align-items:start;align-content:start}
-.section-card.card-news{align-self:start;height:max-content;border-color:#dcc5ac;box-shadow:0 12px 30px rgba(79,55,43,.06)}
+.section-cards{align-content:start}
+.section-card.card-news{border-color:#dcc5ac;box-shadow:0 12px 30px rgba(79,55,43,.06)}
 .section-card.card-news:hover{transform:translateY(-2px);box-shadow:0 16px 36px rgba(79,55,43,.10);transition:transform .18s ease,box-shadow .18s ease}
 .chapter{background:linear-gradient(180deg,#fffaf5 0%,#fffdf9 100%);box-shadow:0 12px 32px rgba(79,55,43,.035)}
 .chapter-hero{background:linear-gradient(135deg,#f7eee5 0%,#fbf4ec 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.72)}
-.fortune-grid{align-items:start;align-content:start}
-.fortune-card{align-self:start;height:max-content;border-color:#dcc5ac;box-shadow:0 12px 30px rgba(79,55,43,.06)}
+.fortune-grid{align-content:start}
+.fortune-card{border-color:#dcc5ac;box-shadow:0 12px 30px rgba(79,55,43,.06)}
 
 /* guided journey and premium navigation */
 :focus-visible{outline:3px solid #d39563;outline-offset:3px}
@@ -222,4 +222,5 @@
 input,select{height:57px}
 .section-cards,.fortune-grid{align-items:stretch;align-content:stretch}
 .section-card.card-news,.fortune-card{height:auto;align-self:stretch}
+#chapters{padding-bottom:96px}
 
