@@ -1,0 +1,83 @@
+const $ = selector => document.querySelector(selector);
+const escapeHtml = value => String(value ?? '').replace(/[&<>'"]/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[char]));
+const normalize = value => escapeHtml(value).replaceAll('\n','<br>');
+let currentPayload = null;
+
+function formPayload(form) {
+  const data = new FormData(form);
+  const [year, month, day] = String(data.get('date')).split('-').map(Number);
+  const [hour, minute] = String(data.get('time')).split(':').map(Number);
+  return { name:data.get('name'), gender:data.get('gender'), calendarType:data.get('calendarType'), year, month, day, hour, minute, timeZone:data.get('timeZone') };
+}
+
+function renderPillars(report) {
+  const labels = {year:'년주', month:'월주', day:'일주', hour:'시주'};
+  $('#pillars').innerHTML = Object.entries(report.evidence.pillars).map(([key, value]) => `<div class="pillar"><span>${labels[key]}</span><strong>${escapeHtml(value.ganzhi)}</strong><small>${escapeHtml(value.stem)} · ${escapeHtml(value.branch)}</small></div>`).join('');
+  const counts = report.evidence.counts.visible;
+  $('#elements').innerHTML = Object.entries(counts).map(([element,count]) => `<div class="bar-row"><span>${element}</span><div class="bar"><i style="width:${Math.max(8, count / 3 * 100)}%"></i></div><b>${count}</b></div>`).join('');
+  $('#element-note').textContent = `우세한 기운 ${report.evidence.dominant} · 보완할 기운 ${report.evidence.lacking}`;
+}
+
+function renderRadar(radar) {
+  const center = {x:145,y:135,r:92};
+  const point = (value,index,scale=1) => { const a=-Math.PI/2+index*Math.PI*2/5; const r=center.r*(Number(value||0)/100)*scale; return `${(center.x+Math.cos(a)*r).toFixed(1)},${(center.y+Math.sin(a)*r).toFixed(1)}`; };
+  const polygon = level => radar.items.map((_,i)=>point(level,i)).join(' ');
+  const grid=[20,40,60,80,100].map(level=>`<polygon points="${polygon(level)}" fill="none" stroke="#dfd2c5"/>`).join('');
+  const axes=radar.items.map((_,i)=>{const [x,y]=point(100,i).split(',');return `<line x1="${center.x}" y1="${center.y}" x2="${x}" y2="${y}" stroke="#e7ddd4"/>`;}).join('');
+  const shape=radar.items.map((item,i)=>point(item.value,i)).join(' ');
+  const labels=radar.items.map((item,i)=>{const [x,y]=point(118,i).split(',');return `<text x="${x}" y="${y}" text-anchor="middle" fill="#806b61" font-size="12">${escapeHtml(item.label)}</text>`;}).join('');
+  $('#radar').innerHTML=`<svg class="radar-svg" viewBox="0 0 290 280" role="img" aria-label="운세 레이더 차트">${grid}${axes}<polygon points="${shape}" fill="#b98254" fill-opacity=".23" stroke="#a86d62" stroke-width="2"/>${radar.items.map((item,i)=>{const [x,y]=point(item.value,i).split(',');return `<circle cx="${x}" cy="${y}" r="4" fill="#a86d62"/>`;}).join('')}${labels}</svg>`;
+  $('#radar-summary').textContent = radar.summary;
+  $('#radar-top').textContent = `가장 힘이 되는 흐름은 ${radar.top.label}이에요. ${radar.top.why}`;
+  $('#radar-low').textContent = `조율하면 좋은 흐름은 ${radar.low.label}이에요. ${radar.low.why}`;
+}
+
+function renderTables(report) {
+  $('#daeun-badge').textContent = `${report.periods.direction} · 대운 시작 ${report.periods.start.solar}`;
+  $('#daeun-table').innerHTML = `<thead><tr><th>나이</th><th>대운</th><th>기간</th><th>기운</th></tr></thead><tbody>${report.periods.daeun.map(item=>`<tr class="${item.ganzhi===report.periods.currentDaeun.ganzhi?'active':''}"><td>${item.startAge}~${item.endAge}세</td><td>${escapeHtml(item.ganzhi)}</td><td>${item.startYear}~${item.endYear}</td><td>${escapeHtml(item.element||'')}</td></tr>`).join('')}</tbody>`;
+  $('#seun-table').innerHTML = `<thead><tr><th>연도</th><th>나이</th><th>세운</th><th>대운</th></tr></thead><tbody>${report.periods.seun.map(item=>`<tr class="${item.focus?'active':''}"><td>${item.year}</td><td>${item.age}세</td><td>${escapeHtml(item.ganzhi)}</td><td>${escapeHtml(item.daeun||'')}</td></tr>`).join('')}</tbody>`;
+  $('#months').innerHTML = report.periods.monthLuck.map(item=>`<div class="month-card"><span class="number">${item.month}</span><div><strong>${escapeHtml(item.label)} · ${escapeHtml(item.ganzhi)}</strong><small>${escapeHtml(item.sajuMonth)}</small></div><span class="mode ${item.mode}">${escapeHtml(item.mode)}</span></div>`).join('');
+}
+
+function sectionCard(section) {
+  const subs=(section.subsections||[]).slice(0,3).map(item=>`<div class="mini-subsection"><strong>${escapeHtml(item.title)}</strong><p>${normalize(item.body)}</p></div>`).join('');
+  return `<article class="section-card"><h4>${escapeHtml(section.name)}</h4>${section.resultTitle?`<div class="result-title">${escapeHtml(section.resultTitle)}</div>`:''}<p>${normalize(section.lead||section.content)}</p>${subs}${section.evidence?`<div class="detail-note"><strong>사주에서는</strong><p>${normalize(section.evidence)}</p></div>`:''}${section.summary?`<div class="summary-note"><strong>요약하자면</strong><p>${normalize(section.summary)}</p></div>`:''}</article>`;
+}
+
+function renderChapters(report) {
+  const chapters=report.lifeReport.chapters.filter(chapter=>chapter.code!=='last_letter');
+  $('#chapters').innerHTML=chapters.map(chapter=>`<article class="chapter"><div class="eyebrow">${escapeHtml(chapter.label)}</div><h3>${escapeHtml(chapter.name)}</h3><p>${normalize(chapter.description)}</p>${chapter.hero?`<div class="chapter-hero"><p>${normalize(chapter.hero.intro)}</p><div class="hero-highlights">${chapter.hero.highlights.map(item=>`<div><strong>${escapeHtml(item.title)}</strong><span>${normalize(item.body)}</span></div>`).join('')}</div></div>`:''}<div class="section-cards">${chapter.sections.map(sectionCard).join('')}</div></article>`).join('');
+}
+
+function renderNewYear(report) {
+  const fortune=report.newYearFortune;
+  const scoreItems=[['재물운',fortune.scores.wealth],['애정운',fortune.scores.love],['직장·명예운',fortune.scores.work],['건강운',fortune.scores.health],['인간관계·가족운',fortune.scores.relationships]];
+  const scores=scoreItems.map(([label,score])=>`<div class="score"><span>${label}</span><strong>${score}점</strong><div class="score-track"><i style="width:${score}%"></i></div></div>`).join('');
+  const chapters=fortune.chapters.filter(chapter=>!['monthly','closing'].includes(chapter.code));
+  const cards=chapters.map(chapter=>{const content=chapter.content||{};const summary=content.oneLine||content.rule||content.timing||content.move||content.habit||content.family||'';const details=(chapter.detailItems||[]).slice(0,3).map(item=>`<div class="fortune-detail"><strong>${escapeHtml(item.title)}</strong><p>${normalize(item.body)}</p></div>`).join('');return `<article class="fortune-card"><div class="eyebrow">${escapeHtml(chapter.label)}</div><h3>${escapeHtml(chapter.title)}</h3><p>${normalize(summary)}</p>${details}</article>`;}).join('');
+  $('#newyear').innerHTML=`<div class="newyear-hero"><div class="eyebrow">THE FIRST SCENE OF 2027</div><h3>총운</h3><p>${normalize(fortune.overall)}</p><p class="muted">${normalize(fortune.chapters[0]?.content?.opportunity||'')}</p></div><div class="scores">${scores}</div><div class="fortune-grid">${cards}</div>`;
+}
+
+function renderReport(report) {
+  $('#report-name').textContent=report.input.name;
+  $('#report-meta').textContent=`${report.input.normalizedBirth.year}.${String(report.input.normalizedBirth.month).padStart(2,'0')}.${String(report.input.normalizedBirth.day).padStart(2,'0')} · ${report.input.gender==='M'?'남성':'여성'} · ${report.input.calendarType==='SOLAR'?'양력':'음력'}`;
+  renderPillars(report); renderRadar(report.lifeReport.radar); renderTables(report); renderChapters(report); renderNewYear(report);
+  $('#intro').hidden=true; $('#report').hidden=false; window.scrollTo({top:0,behavior:'smooth'});
+}
+
+$('#report-form').addEventListener('submit', async event => {
+  event.preventDefault();
+  const error=$('#form-error'); error.hidden=true; $('#loading').hidden=false; $('#report').hidden=true;
+  currentPayload=formPayload(event.currentTarget);
+  try { const response=await fetch('/api/report',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(currentPayload)}); const body=await response.json(); if(!response.ok) throw new Error(body.error); renderReport(body.report); }
+  catch (err) { error.textContent=err.message; error.hidden=false; }
+  finally { $('#loading').hidden=true; }
+});
+
+$('#download-pdf').addEventListener('click', async () => {
+  if (!currentPayload) return;
+  const button=$('#download-pdf'); button.disabled=true; button.textContent='PDF 만드는 중…';
+  try { const response=await fetch('/api/pdf',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(currentPayload)}); if(!response.ok){const body=await response.json();throw new Error(body.error);} const blob=await response.blob(); const url=URL.createObjectURL(blob); const anchor=document.createElement('a');anchor.href=url;anchor.download='saju-flow-report-2027.pdf';anchor.click();URL.revokeObjectURL(url); }
+  catch(err){ alert(err.message); }
+  finally { button.disabled=false; button.textContent='PDF 다운로드'; }
+});

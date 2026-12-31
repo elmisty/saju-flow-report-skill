@@ -1,6 +1,6 @@
 # PDF design reference
 
-The PDF template is designed from the publicly observed Pouri report hierarchy at https://api.pouri.kr/v1/report-v2/public-toc/.
+The PDF template uses a consistent report hierarchy for the Saju Flow project.
 
 ## Page map
 
@@ -25,4 +25,4 @@ The generated JSON also contains the sixth `마지막 편지` chapter and detail
 - Serif Korean headings and sans-serif body text
 - Small uppercase section labels, restrained tables and score bars
 
-This is an analysis-based visual adaptation. It must not be described as official Pouri branding, private copy or identical proprietary scoring.
+This is an analysis-based visual adaptation. It must not be described as official branding, private copy or identical proprietary scoring.

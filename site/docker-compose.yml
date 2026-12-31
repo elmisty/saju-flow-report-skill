@@ -1,0 +1,11 @@
+services:
+  saju-flow-report:
+    build: .
+    ports:
+      - "${HOST_PORT:-18080}:8080"
+    environment:
+      PORT: 8080
+      TARGET_YEAR: ${TARGET_YEAR:-2027}
+      MAX_BODY_BYTES: ${MAX_BODY_BYTES:-100000}
+      TZ: Asia/Seoul
+    restart: unless-stopped

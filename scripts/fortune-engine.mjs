@@ -19,7 +19,7 @@ const elementAdvice = {
   수: {strength:'정보를 모으고 흐름을 읽는 힘', caution:'생각만 길어지지 않게 작은 실행을 시작하는 것', cautionTrigger:'생각을 조금 더 해보고 싶은 마음', environment:'질문과 이동이 허용되는 환경', action:'모은 정보 중 하나를 골라 직접 시험해보세요'},
 };
 
-const POURI_LIFE_CHAPTERS = [
+const LIFE_REPORT_CHAPTERS = [
   {code:'self_portrait', label:'PART I', name:'나라는 사람', description:'타고난 기질과 강점, 반복 패턴을 읽습니다.', sections:[
     ['MANSE','타고난 사주 구성 (원국)'],
     ['SELF_STRENGTH','나도 몰랐던 내 진짜 강점'],
@@ -60,7 +60,7 @@ const POURI_LIFE_CHAPTERS = [
   ]},
 ];
 
-const POURI_NEWYEAR_CHAPTERS = [
+const NEWYEAR_CHAPTERS = [
   {code:'overall', title:'2027년의 첫 장면', label:'총운', items:['한 줄로 말하면','한 해를 움직이는 두 개의 키워드','놓치면 아까운 기회','조심해서 넘길 고비','삶의 흐름이 바뀌는 지점']},
   {code:'wealth', title:'돈의 흐름이 말해주는 것', label:'재물운', items:['점수로 보는 올해 재물운','돈이 들어오는 달, 새는 달','손해를 부르는 선택, 돈을 지키는 기준']},
   {code:'love', title:'사랑의 온도', label:'애정운', items:['점수로 보는 올해 애정운','관계의 온도가 바뀌는 때 · 상황별','사랑에서 조심할 감정 패턴 · 상황별']},
@@ -147,7 +147,7 @@ function normalizeBirthInput(input) {
     const hour = parseAmPmHour(input.timeOfBirth.hour, input.timeOfBirth.ampm);
     const minute = numeric(input.timeOfBirth.minute, '출생 분');
     if (minute < 0 || minute > 59) throw new Error('출생 분이 유효하지 않습니다.');
-    date = {year, month, day, hour, minute, source:'pouri-fields'};
+    date = {year, month, day, hour, minute, source:'normalized-input'};
   }
   if (date.hour === 24) date.hour = 0;
   return {gender, calendarType, timeZone, sect, targetYear, date, timeKnown, birthIsLeapMonth:Boolean(input.birthIsLeapMonth)};
@@ -490,7 +490,7 @@ function buildLifeReport(name, targetYear, pillars, evidence, periods) {
     MAP_HEALTH:{summary:`건강은 특정 결과를 단정하기보다 매일의 수면·식사·움직임을 조정하는 방향으로 살펴봅니다.`,evidence:`사주에서는 ${formatElementCounts(evidence.counts.visible)}의 균형과 ${elementLabels[evidence.lackingElement]} 생활 리듬을 예방적 관리의 단서로 봅니다.`},
     LETTER:{summary:`지나온 경험과 잘하는 일을 믿고, 작은 결과를 곁의 사람과 나누며 이어가면 돼요.`,evidence:`사주에서는 ${evidence.dayMaster}의 중심 기운과 ${explainTenGod(evidence.tenGods.day.branch)}의 표현 방식을 바탕으로 앞으로의 힘을 읽습니다.`},
   };
-  const vipQuestions = POURI_LIFE_CHAPTERS.find(group => group.code === 'special').sections.map(([code, question]) => ({code, question, answer:vipAnswer(code,{d:{...d,element:evidence.dominantElement},l,periods,name})}));
+  const vipQuestions = LIFE_REPORT_CHAPTERS.find(group => group.code === 'special').sections.map(([code, question]) => ({code, question, answer:vipAnswer(code,{d:{...d,element:evidence.dominantElement},l,periods,name})}));
   const vipEvidence = {
     study:`사주에서는 ${explainTenGod(evidence.tenGods.month.stem)}의 표현 방식과 ${elementLabels[evidence.dominantElement]}의 집중 흐름을 학습 근거로 읽습니다.`,
     relationship_people:`사주에서는 ${activeSinsal}을 도움을 주는 인연과 관계의 거리감을 살피는 단서로 봅니다.`,
@@ -502,8 +502,8 @@ function buildLifeReport(name, targetYear, pillars, evidence, periods) {
     lifetime_warning:`사주에서는 ${evidence.dayMaster}의 강약과 ${formatElementCounts(evidence.counts.visible)}의 균형을 반복해서 조정할 생활 기준으로 읽습니다.`,
   };
   const sectionMap = {...chapterData};
-  const vipCodes = new Set(POURI_LIFE_CHAPTERS.find(group => group.code === 'special').sections.map(([code]) => code));
-  const chapters = POURI_LIFE_CHAPTERS.map(group => {
+  const vipCodes = new Set(LIFE_REPORT_CHAPTERS.find(group => group.code === 'special').sections.map(([code]) => code));
+  const chapters = LIFE_REPORT_CHAPTERS.map(group => {
     const hero = buildChapterHero(group.code, name, targetYear, current, seunFocus, d, l, evidence);
     const sections = group.sections.map(([code, sectionName]) => {
       const base = vipCodes.has(code)
@@ -528,7 +528,7 @@ function buildLifeReport(name, targetYear, pillars, evidence, periods) {
     vipQuestions,
     radar:buildLifeRadar(evidence),
     closing:`이번 리포트에서 가장 중요한 문장은 ${d.action}입니다. 오늘의 선택을 짧게 기록해두고 다음 달에 다시 확인해보세요.`,
-    pouriStructure:{reportTypeCode:'LIFE_REPORT_V3',headline:'나만을 위한 맞춤 인생 리포트',chapterCount:6,chapters:POURI_LIFE_CHAPTERS.map(({code,label,name}) => ({code,label,name}))},
+    reportStructure:{reportTypeCode:'LIFE_REPORT_V3',headline:'나만을 위한 맞춤 인생 리포트',chapterCount:6,chapters:LIFE_REPORT_CHAPTERS.map(({code,label,name}) => ({code,label,name}))},
   };
 }
 
@@ -565,7 +565,7 @@ function buildNewYearFortune(name, targetYear, evidence, periods) {
     monthly:[['열두 달 한눈에 · 좋은 달 셋, 조심할 달 셋',chapterContent.monthly.overview],['상반기 흐름 체크 · 1월 ~ 6월',monthly.slice(0,6).map(item => `${item.month}월 ${item.mode}`).join(' · ')],['하반기 흐름 체크 · 7월 ~ 12월',monthly.slice(6).map(item => `${item.month}월 ${item.mode}`).join(' · ')],],
     closing:[['마지막 편지',chapterContent.closing.letter],['2027년 행운 포인트',chapterContent.closing.luckPoint]],
   };
-  const chapters = POURI_NEWYEAR_CHAPTERS.map(item => ({...item, content:chapterContent[item.code], detailItems:(detailItems[item.code] || []).map(([title,body]) => ({title,body}))}));
+  const chapters = NEWYEAR_CHAPTERS.map(item => ({...item, content:chapterContent[item.code], detailItems:(detailItems[item.code] || []).map(([title,body]) => ({title,body}))}));
   return {
     title:`${targetYear} 신년운세`,
     headline:`${targetYear}년을 위한 맞춤 신년운세 리포트`,
@@ -581,7 +581,7 @@ function buildNewYearFortune(name, targetYear, evidence, periods) {
     closing:chapterContent.closing.letter,
     luckPoint:chapterContent.closing.luckPoint,
     scores,
-    pouriStructure:{reportTypeCode:'NEWYEAR_2027',headline:`${targetYear}년을 위한 맞춤 신년운세 리포트`,chapterCount:8,items:`${targetYear} 신년운세 · 여덟 장 19항목`,chapters:POURI_NEWYEAR_CHAPTERS.map(({code,title,label,items}) => ({code,title,label,items}))},
+    reportStructure:{reportTypeCode:'NEWYEAR_2027',headline:`${targetYear}년을 위한 맞춤 신년운세 리포트`,chapterCount:8,items:`${targetYear} 신년운세 · 여덟 장 19항목`,chapters:NEWYEAR_CHAPTERS.map(({code,title,label,items}) => ({code,title,label,items}))},
   };
 }
 
@@ -622,11 +622,11 @@ function generateReports(input) {
     limitations:[
       '명식과 운의 흐름을 바탕으로 한 참고용 해석입니다.',
       '대운 방향은 양년생 남자·음년생 여자 순행, 음년생 남자·양년생 여자 역행 규칙을 적용했습니다.',
-      '정밀 계산은 절기 시각과 출생 시각을 반영하는 lunar-javascript 1.8.3을 사용했습니다. 학파의 세부 규칙이나 Pouri의 비공개 해석 모델에 따라 문장과 점수는 달라질 수 있습니다.',
+      '정밀 계산은 절기 시각과 출생 시각을 반영하는 lunar-javascript 1.8.3을 사용했습니다. 학파의 세부 규칙이나 비공개 해석 모델에 따라 문장과 점수는 달라질 수 있습니다.',
       '결과는 건강·법률·고용·주거·신용·재정 결정을 대신하지 않습니다.',
     ],
   };
 }
 
-export { generateReports, normalizeBirthInput, buildPeriods, stemElements, branchElements, elementLabels, POURI_LIFE_CHAPTERS, POURI_NEWYEAR_CHAPTERS };
+export { generateReports, normalizeBirthInput, buildPeriods, stemElements, branchElements, elementLabels, LIFE_REPORT_CHAPTERS, NEWYEAR_CHAPTERS };
 

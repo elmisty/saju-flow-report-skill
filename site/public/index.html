@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>사주 흐름 리포트</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="/">사주 흐름 리포트</a>
+    <span class="header-note">대운 · 세운 · 월운으로 읽는 2027년</span>
+  </header>
+
+  <main>
+    <section id="intro" class="hero">
+      <div class="eyebrow">LIFE REPORT · NEW YEAR FORTUNE</div>
+      <h1>내 명식에서 시작해<br><em>다음 장면</em>까지 살펴볼게요.</h1>
+      <p>태어난 순간의 기질과 지금의 큰 흐름, 2027년의 선택을 한 번에 정리합니다.</p>
+      <div class="hero-points">
+        <span>사주 네 기둥</span><span>대운·세운·월운</span><span>인생 리포트</span><span>2027 신년운세</span>
+      </div>
+    </section>
+
+    <section class="input-panel panel">
+      <div class="section-heading"><div><div class="eyebrow">START HERE</div><h2>출생 정보를 입력해 주세요</h2></div><span class="badge">한국시간 기준</span></div>
+      <form id="report-form">
+        <div class="form-grid">
+          <label>이름<input name="name" required maxlength="25" placeholder="예: 고구마"></label>
+          <label>성별<select name="gender" required><option value="M">남성</option><option value="F">여성</option></select></label>
+          <label>달력 종류<select name="calendarType"><option value="SOLAR">양력</option><option value="LUNAR">음력</option></select></label>
+          <label>생년월일<input name="date" type="date" required></label>
+          <label>출생 시각<input name="time" type="time" required></label>
+          <label>시간대<select name="timeZone"><option value="Asia/Seoul">Asia/Seoul</option><option value="UTC">UTC</option></select></label>
+        </div>
+        <button class="primary" type="submit">내 리포트 열어보기</button>
+        <p class="form-hint">결과는 참고용 해석입니다. 중요한 결정은 별도의 전문 판단과 함께 검토해 주세요.</p>
+      </form>
+      <div id="form-error" class="error" hidden></div>
+    </section>
+
+    <section id="loading" class="loading panel" hidden><div class="spinner"></div><p>명식과 흐름을 계산하고 있어요.</p></section>
+
+    <section id="report" hidden>
+      <div class="report-head panel">
+        <div><div class="eyebrow">YOUR REPORT</div><h2><span id="report-name"></span>님의 사주 흐름</h2><p id="report-meta"></p></div>
+        <button id="download-pdf" class="secondary">PDF 다운로드</button>
+      </div>
+
+      <div class="dashboard-grid">
+        <article class="panel pillars-panel"><div class="eyebrow">FOUR PILLARS</div><h3>타고난 명식</h3><div id="pillars" class="pillars"></div></article>
+        <article class="panel element-panel"><div class="eyebrow">FIVE ELEMENTS</div><h3>오행의 분포</h3><div id="elements"></div><p id="element-note" class="muted"></p></article>
+      </div>
+
+      <article class="panel radar-panel"><div class="eyebrow">FORTUNE RADAR</div><div class="radar-layout"><div id="radar"></div><div><h3>나의 운세 지도</h3><p id="radar-summary"></p><p id="radar-top" class="muted"></p><p id="radar-low" class="muted"></p></div></div></article>
+
+      <article class="panel flow-panel"><div class="section-heading"><div><div class="eyebrow">LIFE FLOW</div><h3>대운과 세운</h3></div><span id="daeun-badge" class="badge"></span></div><div class="tables"><div><h4>대운</h4><div class="table-scroll"><table id="daeun-table"></table></div></div><div><h4>2027년을 둘러싼 세운</h4><div class="table-scroll"><table id="seun-table"></table></div></div></div></article>
+
+      <article class="panel month-panel"><div class="section-heading"><div><div class="eyebrow">WOLWOON · 2027</div><h3>열두 달의 리듬</h3></div><span class="badge">집중 · 보완 · 조율</span></div><div id="months" class="month-grid"></div></article>
+
+      <section id="life-chapters" class="chapter-section"><div class="eyebrow">LIFE REPORT</div><h2>나라는 사람부터 마지막 장면까지</h2><div id="chapters"></div></section>
+
+      <section class="newyear-section"><div class="eyebrow">NEW YEAR FORTUNE · 2027</div><h2>2027년을 위한 맞춤 신년운세</h2><div id="newyear"></div></section>
+    </section>
+  </main>
+
+  <footer class="site-footer">사주 흐름 리포트 · 입력 정보에 기반한 참고용 해석</footer>
+  <script src="/app.js" defer></script>
+</body>
+</html>

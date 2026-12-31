@@ -1,6 +1,6 @@
-# Pouri-like tone guide
+# Saju Flow tone guide
 
-This guide adapts the public Pouri presentation cues without copying private report prose. The goal is a reader who can understand the sentence on the first pass and knows what to do with it.
+This guide keeps a clear, warm presentation style for the report. The goal is a reader who can understand the sentence on the first pass and knows what to do with it.
 
 ## Sentence pattern
 
@@ -44,4 +44,4 @@ Use a warm invitation that explains the scope, for example
 막힌 일은 언제 풀리고, 나에게 맞는 선택은 무엇인지 명식과 대운·세운·월운의 흐름으로 함께 살펴봅니다.
 ```
 
-Keep this as a tone pattern. Do not claim an academic credential, private model or official Pouri authorship unless the user supplies verified evidence.
+Keep this as a tone pattern. Do not claim an academic credential, private model or official authorship unless the user supplies verified evidence.
