@@ -190,6 +190,15 @@ function updateReportSectionUi() {
   $('#report-section-prev').disabled=index===0;
   $('#report-section-next').disabled=index===total-1;
   document.body.classList.toggle('reader-section-life',index===1);
+  updatePdfPlacement(index);
+}
+
+function updatePdfPlacement(index) {
+  const button=$('#download-pdf');
+  const readerActions=$('#reader-toolbar-actions');
+  const globalActions=document.querySelector('.report-section-actions');
+  const target=index===1?readerActions:globalActions;
+  if(button && target && button.parentElement!==target) target.prepend(button);
 }
 
 function showReportSection(index,scroll=true) {

@@ -203,6 +203,7 @@
 
 /* reader logic aliases */
 .reader-toolbar-copy{display:flex;align-items:center;gap:13px;min-width:0}
+.reader-toolbar-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px}
 .reader-part-label{font-size:10px;letter-spacing:.16em;color:var(--gold);font-weight:700;white-space:nowrap}
 .reader-progress-row{display:flex;align-items:center;gap:9px;min-width:152px}
 #reader-progress-label{font-family:"Noto Serif KR",serif;font-size:14px;color:var(--coffee);white-space:nowrap}
@@ -216,6 +217,7 @@
 .reader-nav-button:disabled{opacity:.42;cursor:not-allowed}
 @media(max-width:800px){
   .reader-toolbar-copy{gap:9px}
+  .reader-toolbar-actions{grid-column:2;grid-row:1}
   .reader-part-label{font-size:9px}
   .reader-progress-row{grid-column:1 / -1;grid-row:2;min-width:0;justify-content:space-between}
   .reader-progress-row .reader-progress-track{flex:1;width:auto}
@@ -255,11 +257,7 @@ body.reader-section-life #report.report-section-reader-active .report-nav-link{g
 body.reader-section-life #report.report-section-reader-active .report-nav-link>span{width:23px;height:23px;font-size:10px}
 body.reader-section-life #report.report-section-reader-active .report-nav-link strong{font-size:11px}
 body.reader-section-life #report.report-section-reader-active .report-nav-link small{display:none}
-body.reader-section-life #report.report-section-reader-active .report-section-toolbar{display:flex;justify-content:flex-end;gap:0;padding:8px 12px;margin-top:12px;margin-bottom:14px}
-body.reader-section-life #report.report-section-reader-active .report-section-copy,
-body.reader-section-life #report.report-section-reader-active .report-section-progress,
-body.reader-section-life #report.report-section-reader-active #report-section-prev,
-body.reader-section-life #report.report-section-reader-active #report-section-next{display:none}
+body.reader-section-life #report.report-section-reader-active .report-section-toolbar{display:none}
 body.reader-section-life #report.report-section-reader-active .report-nav{display:none}
 body.reader-section-life #report.report-section-reader-active .reader-toolbar{top:78px;border-color:#d7b998;box-shadow:0 8px 20px rgba(79,55,43,.09)}
 body.reader-section-life #report.report-section-reader-active .reader-footer{box-shadow:0 14px 32px rgba(79,55,43,.16)}
