@@ -26,6 +26,8 @@ Preserve the observed Pouri-aligned chapter order.
 - Life report uses `PART I` through `PART IV` and `VIP들이 물었던 8가지 질문`.
 - New-year report uses `총운`, `재물운`, `애정운`, `직장·명예운`, `건강운`, `인간관계·가족운`, `월별 운세`, and `편지·행운`.
 - Keep Korean labels and period terminology from the generated JSON. Use concrete, reversible recommendations.
+- Life report chapters also carry a short hero introduction, three chapter highlights, and structured section subsections. Each main section has a lead, three small subheadings, `사주에서는` evidence and `요약하자면` text. The last chapter is `마지막 편지`.
+- New-year chapter records keep the public TOC's item order in `detailItems`. The overall chapter has five items and topic chapters preserve their score, timing, caution and action items.
 - Include a `나의 운세 지도` radar section with five readable axes. Explain the strongest and weakest axes in one sentence each.
 - For life-report sections, render `사주에서는` evidence and a short `요약하자면` paragraph when those fields exist. Use the calculated 십성 and 신살 as supporting clues, with a plain-language meaning beside each term.
 - Keep machine-readable `code` values inside JSON for downstream use, but never print section codes such as `MANSE` or `SELF_STRENGTH` in the user-facing report or PDF.

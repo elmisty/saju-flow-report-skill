@@ -55,6 +55,9 @@ const POURI_LIFE_CHAPTERS = [
     ['people_to_avoid','제가 멀리해야 할 사람은 누구인가요?'],
     ['lifetime_warning','제가 평생 조심해야 할 한 가지는 무엇인가요?'],
   ]},
+  {code:'last_letter', label:'Chapter 6', name:'마지막 편지', description:'지나온 힘을 믿고 앞으로의 삶에 응원을 건넵니다.', sections:[
+    ['LETTER','마지막 편지'],
+  ]},
 ];
 
 const POURI_NEWYEAR_CHAPTERS = [
@@ -317,6 +320,7 @@ function buildSinsal(pillars) {
 }
 function buildLifeRadar(evidence) {
   const counts = evidence.counts.visible;
+  const statusFor = value => value >= 70 ? '강함' : value >= 60 ? '보통' : '돌봐야 함';
   const values = {
     wealth:scoreFor('금', counts, 4),
     work:scoreFor('토', counts, 8),
@@ -331,6 +335,7 @@ function buildLifeRadar(evidence) {
     {key:'health',label:'건강운',value:values.health,why:'생활 리듬을 일정하게 유지할수록 편안한 흐름',positives:['휴식','수면'],negatives:['무리']},
     {key:'study',label:'학업운',value:values.study,why:'짧게 나누고 정리할 때 집중력이 살아나는 흐름',positives:['정리','집중'],negatives:['지연']},
   ];
+  items.forEach(item => { item.status = statusFor(item.value); item.evidence = `${item.label} ${item.status}. ${item.why}에 ${item.positives.join('·')}을 더하면 흐름이 좋아져요.`; });
   return {title:'나의 운세 레이더',bodyStrength:'중화',summary:'전체적으로 안정적이지만 관계와 일의 균형을 조절할 때 흐름이 더 편안해집니다.',items,top:items.reduce((a,b) => a.value > b.value ? a : b),low:items.reduce((a,b) => a.value < b.value ? a : b)};
 }
 function vipAnswer(code, context) {
@@ -346,6 +351,63 @@ function vipAnswer(code, context) {
     lifetime_warning:`평생 조심해야 할 한 가지를 무거운 경고로 받아들이지 않아도 됩니다.\n\n${l.cautionTrigger}이 느껴질 때 잠시 멈추고, 일정한 루틴과 도움을 요청할 기준을 마련하면 충분히 관리할 수 있습니다.`,
   };
   return answers[code] || '명식의 흐름과 실제 생활을 함께 살피면서 천천히 판단해보세요.';
+}
+
+const sectionSubheadings = {
+  MANSE:['내 명식의 중심 기운','오행이 보여주는 생활 리듬','처음 읽을 때 붙잡을 기준'],
+  SELF_STRENGTH:['오래 이어지는 나의 힘','일상에서 강점이 드러나는 장면','강점을 결과로 바꾸는 방법'],
+  SELF_PATTERN:['반복되는 선택의 신호','속도를 늦춰야 하는 순간','고리를 끊는 작은 기준'],
+  SELF_ENVIRONMENT:['잘 맞는 환경의 조건','막히기 쉬운 환경의 모습','오늘 조정해 볼 생활 조건'],
+  SELF_INNER_OUTER:['바깥 역할을 보여주는 년주','가까운 환경을 보여주는 월주','나의 중심과 앞으로의 계획'],
+  FLOW_LIFE_GRAPH:['지금 서 있는 10년','다음 흐름을 준비하는 방법','대운을 생활에 쓰는 기준'],
+  FLOW_3YEAR:['올해 세운의 분위기','앞뒤 해와 함께 보는 방향','작게 시험해 볼 선택'],
+  FLOW_GOLDEN_OPEN:['기회가 보이는 장면','강점을 확장하는 방식','결과를 남기는 한 걸음'],
+  FLOW_CRISIS:['막힘으로 느껴지는 신호','생활 리듬이 흔들리는 이유','새 기회로 바꾸는 대응'],
+  BOND_DESTINY:['오래 함께하기 좋은 사람','관계에서 편안함이 생기는 장면','인연을 판단하는 기준'],
+  BOND_TIMING:['인연의 흐름이 가까워지는 때','만남이 이어지는 환경','대화를 넓히는 방법'],
+  BOND_CHARM:['자연스럽게 드러나는 매력','관심사를 나눌 때 생기는 깊이','상대의 마음까지 살피는 표현'],
+  BOND_MARRIAGE:['관계가 무르익는 시기','함께 살아갈 조건','미래를 확인하는 대화'],
+  MAP_CAREER:['타고난 성공의 방향','결과물이 전문성이 되는 과정','배움이 있는 일터의 조건'],
+  MAP_WEALTH:['재물이 무르익는 시기','잘하는 일을 수입으로 잇는 법','돈을 지키는 관리 기준'],
+  MAP_FAMILY:['가정에 깃드는 즐거움','자녀와 가까운 사람에게 보이는 역할','서로의 성장을 지켜보는 복'],
+  MAP_HEALTH:['몸의 리듬을 살필 시기','약해지기 쉬운 생활 패턴','예방을 위한 작은 습관'],
+  study:['스스로 목표를 세우는 공부','시험과 발표에서 드러나는 힘','실제 사례로 익히는 방법'],
+  relationship_people:['곁에 둘 사람의 태도','귀한 인연이 주는 도움','관계의 몫을 나누는 기준'],
+  career_turning_point:['커리어 전환이 보이는 시기','쌓아 온 기술을 옮기는 방법','새 역할을 준비하는 과정'],
+  money_method:['재주가 수입으로 이어지는 방식','감당 가능한 역할을 고르는 법','수입을 지키는 순서'],
+  decision_timing:['지금 해도 되는 작은 선택','큰 방향을 정할 시기','선택의 크기에 맞춰 힘 쓰기'],
+  moving_environment:['환경을 바꾸기 좋은 흐름','배움과 안내자가 있는 자리','옮기기 전에 확인할 조건'],
+  people_to_avoid:['에너지를 소모시키는 관계','한 번에 끊기보다 선을 긋는 법','내 몫을 지키는 대화'],
+  lifetime_warning:['평생 살필 반복 패턴','강점의 그림자가 되는 순간','회복과 정돈으로 바꾸는 방법'],
+  LETTER:['한 걸음씩 쌓은 성과','함께 나누는 마음','지나온 힘을 믿기'],
+};
+
+function paragraphParts(value) {
+  return String(value || '').split(/\n\s*\n/).map(item => item.trim()).filter(Boolean);
+}
+
+function buildSubsections(code, content, summary, evidence, d, l, name) {
+  const parts = paragraphParts(content);
+  const heads = sectionSubheadings[code] || ['먼저 살펴볼 흐름','생활 속에서 드러나는 모습','지금 해볼 수 있는 선택'];
+  const fallback = [
+    parts[0] || `${name}님에게 반복해서 나타나는 흐름을 생활 속 장면과 함께 살펴봅니다.`,
+    parts[1] || `${d?.strength || '나의 중심 기운'}을 살리면서 ${l?.caution || '무리하지 않는 기준'}을 함께 챙겨보면 좋아요.`,
+    summary || `${name}님에게 맞는 선택을 작은 행동으로 옮겨보세요.`,
+  ];
+  return heads.map((title, index) => ({title, body:fallback[index]}));
+}
+
+function buildChapterHero(groupCode, name, targetYear, current, seunFocus, d, l, evidence) {
+  const map = {
+    self_portrait:{intro:`${name}님은 ${d.strength}이 일상에서 드러날 때 자신만의 흐름이 가장 편안해져요. 자세한 해석에 앞서 이 장에서 볼 ${name}님의 핵심을 세 가지로 짚어 드릴게요.`, highlights:[['주변을 안정시키는 힘',`${d.strength}을 오래 이어가며 결과를 쌓아요.`],['기준이 생길 때 편안함',`${d.environment}에서 강점이 자연스럽게 살아나요.`],['작은 완성이 다음 기회',`${d.action}.`]]},
+    life_flow:{intro:`${name}님의 인생 흐름은 한 번에 크게 바꾸기보다 10년 단위의 방향과 매년의 선택을 이어서 볼 때 더 선명해져요. 이 장에서 지금과 다음 흐름을 함께 살펴볼게요.`, highlights:[['지금의 대운',`${current.startYear}~${current.endYear}년 ${current.ganzhi}의 흐름을 지나고 있어요.`],['다가오는 세운',`${targetYear}년 ${seunFocus?.ganzhi || '세운'}의 선택이 생활 리듬에 영향을 줘요.`],['준비의 기준','작은 실험으로 경험을 쌓고 오래 이어갈 조건을 만들어요.']]},
+    life_relationship:{intro:`${name}님은 ${d.environment}에서 마음이 편안해지고, 따뜻한 대화가 관계를 오래 이어가는 힘이 돼요. 이 장에서 인연의 모습과 시기를 차근히 살펴볼게요.`, highlights:[['편안한 대화와 신뢰','서로의 말을 듣고 일상을 나누는 시간이 관계를 지켜줘요.'],['마음을 먼저 확인하기','상대의 반응을 단정하기보다 마음을 직접 확인해 보세요.'],['솔직한 매력 나누기',`${d.strength}을 자연스럽게 보여주고 애정을 말로 전해요.`]]},
+    life_map:{intro:`${name}님은 ${d.strength}을 자기 이름의 결과와 생활의 실속으로 이어갈 때 길이 열려요. 일·돈·가정·건강의 큰 지도를 한 장면에서 함께 살펴볼게요.`, highlights:[['결과물이 보이는 일','잘하는 일을 다듬어 전문성을 키워요.'],['오래 쌓는 수입 기반','경험과 성과를 꾸준한 수입으로 연결해요.'],['대화와 휴식의 균형','가족과 즐거운 일상을 나누며 생활 리듬을 돌봐요.']]},
+    special:{intro:`${name}님은 스스로 익혀 결과로 보여주는 힘이 강점이고, 관계의 몫과 앞으로의 전환을 미리 조율할 때 흐름이 더 편안해져요. 자주 묻는 여덟 가지 질문으로 정리해 드릴게요.`, highlights:[['목표를 세워 익히기','배운 내용을 실제 사례에 적용하고 결과물로 보여줘요.'],['서로의 몫을 존중하기','조용히 조언을 나누고 역할을 나눌 수 있는 사람을 곁에 둬요.'],['전환과 선택을 조율하기','작은 선택은 경험으로, 큰 변화는 감당할 여력까지 살펴 결정해요.']]},
+    last_letter:{intro:`${name}님, ${d.strength}을 하나씩 삶의 실속으로 잇고 이제는 혼자 감당하기보다 사랑하는 사람과 기쁨을 나누어도 좋아요.`, highlights:[['한 걸음씩 쌓은 성과','익힌 재주를 차근차근 결과로 만들어요.'],['함께 나누는 마음','혼자 해내는 힘만큼 곁의 사람과 생각을 나눠요.'],['지나온 힘을 믿기','흔들리는 날에는 잘 건너온 경험을 다시 떠올려요.']]},
+  };
+  const value = map[groupCode] || map.self_portrait;
+  return {intro:value.intro, highlights:value.highlights.map(([title,body]) => ({title,body}))};
 }
 
 function buildLifeReport(name, targetYear, pillars, evidence, periods) {
@@ -371,12 +433,13 @@ function buildLifeReport(name, targetYear, pillars, evidence, periods) {
   chapterData.MAP_WEALTH = chapter('MAP_WEALTH','큰돈이 들어오는 내 인생의 황금기',`돈은 큰 모험보다 기준을 좁히는 쪽에서 모입니다. ${elementLabels[evidence.dominantElement]}의 힘이 살아나는 대운을 기회로 삼되, 먼저 반복 가능한 수입 구조와 지출 기준을 만들어보세요.\n\n큰 금액의 시기를 단정하기보다, 돈이 새는 지점을 보이게 만드는 일이 가장 현실적인 준비입니다.`);
   chapterData.MAP_FAMILY = chapter('MAP_FAMILY','내 가정에 깃든 복과, 자녀와의 인연',`가족의 복은 혼자 많이 해내는 데서만 커지지 않습니다. 서로의 역할과 기대를 말로 확인할 때 관계가 더 편안해져요.\n\n자녀와 가까운 사람에게는 지시보다 선택 기준을 함께 세워주세요. 내가 먼저 솔직하게 말할수록 가족도 마음을 나누기 쉬워집니다.`);
   chapterData.MAP_HEALTH = chapter('MAP_HEALTH','건강을 가장 조심해야 할 결정적 시기',`몸의 신호를 예측이나 경고로 받아들이기보다, 생활 리듬을 조정하는 단서로 보세요.\n\n수면·식사·움직임을 한 번에 바꾸기보다 작은 회복 루틴부터 반복해보세요. 증상이나 진단은 반드시 의료진의 판단과 함께 확인해야 합니다.`);
+  chapterData.LETTER = chapter('LETTER','마지막 편지',`${name}님, ${targetYear}년은 큰 답을 기다리기보다 작은 결과를 쌓으며 흐름을 바꾸는 해입니다. 이미 잘하고 있는 것을 더 편안하게 이어갈 방법부터 찾아보세요.\n\n${d.strength}을 하나씩 결과로 만들고, 그 기쁨을 지금 곁에 있는 사람과 나누어도 좋아요. 흔들리는 날에는 잘 건너온 경험을 떠올리고 잘하는 일을 다시 붙들면 됩니다.`);
   const activeSinsal = evidence.sinsal.active.length
     ? evidence.sinsal.active.map(item => `${item.name}(${item.meaning})`).join(', ')
     : '이번 원국에서 뚜렷하게 확인되는 신살보다 오행 균형과 생활 리듬을 중심으로 살펴봅니다.';
   const sectionDetails = {
     MANSE:{summary:`${evidence.dayMaster}의 중심 기운과 오행 분포를 한눈에 이해하는 것이 첫 단계예요.`,evidence:`사주에서는 ${formatElementCounts(evidence.counts.visible)}의 분포와 ${explainTenGod(evidence.tenGods.day.branch)} 흐름을 함께 읽습니다.`},
-    SELF_STRENGTH:{summary:`${d.strength}을 꾸준히 사용할 수 있는 환경이 고구마님의 강점을 키워줍니다.`,evidence:`사주에서는 ${elementLabels[evidence.dominantElement]} 기운이 ${d.strength}과 연결되고, ${explainTenGod(evidence.tenGods.day.branch)}이 결과물을 만드는 힘을 보탭니다.`},
+    SELF_STRENGTH:{summary:`${d.strength}을 꾸준히 사용할 수 있는 환경이 ${name}님의 강점을 키워줍니다.`,evidence:`사주에서는 ${elementLabels[evidence.dominantElement]} 기운이 ${d.strength}과 연결되고, ${explainTenGod(evidence.tenGods.day.branch)}이 결과물을 만드는 힘을 보탭니다.`},
     SELF_PATTERN:{summary:`반복되는 패턴을 없애기보다, 시작 전에 멈출 기준을 만들어두면 흐름이 달라져요.`,evidence:`사주에서는 ${elementLabels[evidence.lackingElement]} 균형과 ${explainTenGod(evidence.tenGods.month.stem)}의 흐름을 함께 살펴 반복되는 선택의 이유를 읽습니다.`},
     SELF_ENVIRONMENT:{summary:`잘 맞는 환경을 찾는 일은 운을 기다리는 것보다 생활의 조건을 조정하는 일이에요.`,evidence:`사주에서는 월주의 환경 기운과 ${explainTenGod(evidence.tenGods.month.branch)}의 역할이 일하는 방식과 주변 관계에 영향을 줍니다.`},
     SELF_INNER_OUTER:{summary:`네 기둥을 따로 외우기보다 바깥 역할·환경·중심·계획으로 나누어 보면 이해가 쉬워집니다.`,evidence:`사주에서는 년주 ${pillars.year.ganzhi}, 월주 ${pillars.month.ganzhi}, 일주 ${pillars.day.ganzhi}, 시주 ${pillars.hour.ganzhi}를 네 축으로 읽습니다.`},
@@ -392,12 +455,32 @@ function buildLifeReport(name, targetYear, pillars, evidence, periods) {
     MAP_WEALTH:{summary:`재물은 큰 모험보다 반복 가능한 수입과 지출 기준을 만들 때 안정적으로 쌓여요.`,evidence:`사주에서는 ${explainTenGod(evidence.tenGods.year.stem)}과 ${explainTenGod(evidence.tenGods.hour.stem)}을 돈을 관리하고 기회를 잡는 태도의 단서로 살펴봅니다.`},
     MAP_FAMILY:{summary:`가족의 복은 한 사람이 모두 감당하는 데서보다 각자의 성장을 존중할 때 깊어져요.`,evidence:`사주에서는 일지 ${pillars.day.branch}와 ${explainTenGod(evidence.tenGods.day.branch)}을 가까운 관계와 가정의 분위기로 읽습니다.`},
     MAP_HEALTH:{summary:`건강은 특정 결과를 단정하기보다 매일의 수면·식사·움직임을 조정하는 방향으로 살펴봅니다.`,evidence:`사주에서는 ${formatElementCounts(evidence.counts.visible)}의 균형과 ${elementLabels[evidence.lackingElement]} 생활 리듬을 예방적 관리의 단서로 봅니다.`},
+    LETTER:{summary:`지나온 경험과 잘하는 일을 믿고, 작은 결과를 곁의 사람과 나누며 이어가면 돼요.`,evidence:`사주에서는 ${evidence.dayMaster}의 중심 기운과 ${explainTenGod(evidence.tenGods.day.branch)}의 표현 방식을 바탕으로 앞으로의 힘을 읽습니다.`},
   };
-  const vipQuestions = POURI_LIFE_CHAPTERS.at(-1).sections.map(([code, question]) => ({code, question, answer:vipAnswer(code,{d:{...d,element:evidence.dominantElement},l,periods,name})}));
+  const vipQuestions = POURI_LIFE_CHAPTERS.find(group => group.code === 'special').sections.map(([code, question]) => ({code, question, answer:vipAnswer(code,{d:{...d,element:evidence.dominantElement},l,periods,name})}));
+  const vipEvidence = {
+    study:`사주에서는 ${explainTenGod(evidence.tenGods.month.stem)}의 표현 방식과 ${elementLabels[evidence.dominantElement]}의 집중 흐름을 학습 근거로 읽습니다.`,
+    relationship_people:`사주에서는 ${activeSinsal}을 도움을 주는 인연과 관계의 거리감을 살피는 단서로 봅니다.`,
+    career_turning_point:`사주에서는 현재 ${formatPeriod(current)}과 다음 대운의 교체 시점을 커리어 전환의 기준으로 살펴봅니다.`,
+    money_method:`사주에서는 ${explainTenGod(evidence.tenGods.hour.stem)}의 관리 방식과 ${elementLabels[evidence.dominantElement]} 결과물을 수입으로 잇는 흐름을 함께 읽습니다.`,
+    decision_timing:`사주에서는 ${targetYear}년 세운과 현재 대운의 속도를 비교해 작은 선택과 큰 전환의 시기를 나눕니다.`,
+    moving_environment:`사주에서는 ${elementLabels[evidence.lackingElement]}을 보완할 수 있는 배움과 역할의 환경을 이동 기준으로 살펴봅니다.`,
+    people_to_avoid:`사주에서는 ${explainTenGod(evidence.tenGods.day.branch)}의 관계 방식을 살펴 나의 몫을 과하게 요구하는 상황을 구분합니다.`,
+    lifetime_warning:`사주에서는 ${evidence.dayMaster}의 강약과 ${formatElementCounts(evidence.counts.visible)}의 균형을 반복해서 조정할 생활 기준으로 읽습니다.`,
+  };
   const sectionMap = {...chapterData};
-  const chapters = POURI_LIFE_CHAPTERS.map(group => ({code:group.code,label:group.label,name:group.name,description:group.description,sections:group.sections.map(([code, name]) => code === 'study' || code === 'relationship_people' || code === 'career_turning_point' || code === 'money_method' || code === 'decision_timing' || code === 'moving_environment' || code === 'people_to_avoid' || code === 'lifetime_warning'
-    ? {code,name,content:vipQuestions.find(item => item.code === code)?.answer,summary:'질문의 답을 생활 속 선택 기준으로 바꾸어보세요.'}
-    : {...sectionMap[code],...(sectionDetails[code] || {})})}));
+  const vipCodes = new Set(POURI_LIFE_CHAPTERS.find(group => group.code === 'special').sections.map(([code]) => code));
+  const chapters = POURI_LIFE_CHAPTERS.map(group => {
+    const hero = buildChapterHero(group.code, name, targetYear, current, seunFocus, d, l, evidence);
+    const sections = group.sections.map(([code, sectionName]) => {
+      const base = vipCodes.has(code)
+        ? {code, name:sectionName, content:vipQuestions.find(item => item.code === code)?.answer || '', summary:'질문의 답을 생활 속 선택 기준으로 바꾸어보세요.', evidence:vipEvidence[code]}
+        : {...sectionMap[code], ...(sectionDetails[code] || {})};
+      const paragraphs = paragraphParts(base.content);
+      return {...base, lead:base.lead || paragraphs[0] || base.content, subsections:base.subsections || buildSubsections(code, base.content, base.summary, base.evidence, d, l, name)};
+    });
+    return {code:group.code,label:group.label,name:group.name,description:group.description,hero,sections};
+  });
   return {
     title:'인생 리포트',
     summary:`${name}님은 ${evidence.dayMaster} 기운을 중심으로, ${d.strength}이 살아날 때 가장 편안하게 결과를 쌓을 수 있어요.`,
@@ -439,7 +522,17 @@ function buildNewYearFortune(name, targetYear, evidence, periods) {
     monthly:{overview:`좋은 달과 조심할 달을 나누어 단정하기보다, ${monthly.filter(item => item.mode === '집중').map(item => item.month).join(', ')}월에는 결과를 남기고 ${monthly.filter(item => item.mode === '보완').map(item => item.month).join(', ')}월에는 생활 리듬을 보완해보세요.`, firstHalf:monthly.slice(0,6), secondHalf:monthly.slice(6)},
     closing:{letter:`${name}님, ${targetYear}년은 큰 답을 기다리기보다 작은 결과를 쌓으며 흐름을 바꾸는 해입니다. 이미 잘하고 있는 것을 더 편안하게 이어갈 방법부터 찾아보세요.`, luckPoint:d.action},
   };
-  const chapters = POURI_NEWYEAR_CHAPTERS.map(item => ({...item, content:chapterContent[item.code]}));
+  const detailItems = {
+    overall:[['한 줄로 말하면',chapterContent.overall.oneLine],['한 해를 움직이는 두 개의 키워드',`${d.strength} · ${l.caution}`],['놓치면 아까운 기회',chapterContent.overall.opportunity],['조심해서 넘길 고비',chapterContent.overall.caution],['삶의 흐름이 바뀌는 지점',chapterContent.overall.turningPoint]],
+    wealth:[['점수로 보는 올해 재물운',`재물운은 ${scores.wealth}점이에요.`],['돈이 들어오는 달, 새는 달',`${chapterContent.wealth.incomeMonths.join('·') || '정리'}월에는 결과를 남기고 ${chapterContent.wealth.leakMonths.join('·') || '점검'}월에는 지출을 살펴보세요.`],['손해를 부르는 선택, 돈을 지키는 기준',chapterContent.wealth.rule]],
+    love:[['점수로 보는 올해 애정운',`애정운은 ${scores.love}점이에요.`],['관계의 온도가 바뀌는 때 · 상황별',chapterContent.love.timing],['사랑에서 조심할 감정 패턴 · 상황별',chapterContent.love.pattern]],
+    work:[['점수로 보는 올해 직장운',`직장·명예운은 ${scores.work}점이에요.`],['일에서 무리하면 깨지는 지점',chapterContent.work.strain],['이직·새 업무, 움직이기 좋은 때',chapterContent.work.move]],
+    health:[['점수로 보는 올해 건강운',`건강운은 ${scores.health}점이에요.`],['약해지기 쉬운 곳, 회복을 돕는 습관',`${chapterContent.health.weakPoint} ${chapterContent.health.habit}`]],
+    relationships:[['점수로 보는 올해 인간관계',`인간관계·가족운은 ${scores.relationships}점이에요.`],['가족 안에서 내 자리',chapterContent.relationships.family],['부딪힐 사람, 곁에 둘 사람',chapterContent.relationships.people]],
+    monthly:[['열두 달 한눈에 · 좋은 달 셋, 조심할 달 셋',chapterContent.monthly.overview],['상반기 흐름 체크 · 1월 ~ 6월',monthly.slice(0,6).map(item => `${item.month}월 ${item.mode}`).join(' · ')],['하반기 흐름 체크 · 7월 ~ 12월',monthly.slice(6).map(item => `${item.month}월 ${item.mode}`).join(' · ')],],
+    closing:[['마지막 편지',chapterContent.closing.letter],['2027년 행운 포인트',chapterContent.closing.luckPoint]],
+  };
+  const chapters = POURI_NEWYEAR_CHAPTERS.map(item => ({...item, content:chapterContent[item.code], detailItems:(detailItems[item.code] || []).map(([title,body]) => ({title,body}))}));
   return {
     title:`${targetYear} 신년운세`,
     headline:`${targetYear}년을 위한 맞춤 신년운세 리포트`,
@@ -503,3 +596,4 @@ function generateReports(input) {
 }
 
 export { generateReports, normalizeBirthInput, buildPeriods, stemElements, branchElements, elementLabels, POURI_LIFE_CHAPTERS, POURI_NEWYEAR_CHAPTERS };
+
