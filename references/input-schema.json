@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Pouri-compatible birth input",
+  "type": "object",
+  "required": ["name", "gender"],
+  "properties": {
+    "name": {"type": "string", "minLength": 1, "maxLength": 25},
+    "gender": {"type": "string", "enum": ["M", "F", "male", "female", "남성", "여성"]},
+    "calendarType": {"type": "string", "enum": ["SOLAR", "LUNAR", "solar", "lunar"], "default": "SOLAR"},
+    "birthIsLeapMonth": {"type": "boolean", "default": false},
+    "dateOfBirth": {
+      "type": "object",
+      "required": ["year", "month", "day"],
+      "properties": {
+        "year": {"type": ["integer", "string"], "description": "Numeric year"},
+        "month": {"type": ["integer", "string"], "description": "Numeric month"},
+        "day": {"type": ["integer", "string"], "description": "Numeric day"}
+      },
+      "additionalProperties": false
+    },
+    "timeOfBirth": {
+      "type": "object",
+      "required": ["hour", "minute"],
+      "properties": {
+        "ampm": {"type": "string", "enum": ["AM", "PM", "오전", "오후"]},
+        "hour": {"type": ["integer", "string"], "description": "12-hour or 24-hour numeric hour"},
+        "minute": {"type": ["integer", "string"], "description": "Numeric minute"}
+      },
+      "additionalProperties": false
+    },
+    "noBirthTime": {"type": "boolean", "default": false},
+    "birthDateTime": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2})?(Z|[+-]\\d{2}:\\d{2})$",
+      "description": "ISO-8601 convenience input with an explicit UTC offset"
+    },
+    "timeZone": {"type": "string", "default": "Asia/Seoul"},
+    "birthCountryId": {"type": ["string", "integer"]},
+    "birthCityId": {"type": ["string", "integer"]},
+    "sect": {"type": "integer", "enum": [1, 2], "default": 2, "description": "Day-boundary convention used by the calendar library"},
+    "targetYear": {"type": "integer", "minimum": 1900, "maximum": 2200, "default": 2027},
+    "pillars": {
+      "type": "object",
+      "description": "Optional verified override for a trusted 만세력 result",
+      "required": ["year", "month", "day", "hour"],
+      "properties": {
+        "year": {"$ref": "#/$defs/pillar"},
+        "month": {"$ref": "#/$defs/pillar"},
+        "day": {"$ref": "#/$defs/pillar"},
+        "hour": {"$ref": "#/$defs/pillar"}
+      },
+      "additionalProperties": false
+    }
+  },
+  "anyOf": [
+    {"required": ["birthDateTime"]},
+    {"required": ["dateOfBirth", "timeOfBirth"]},
+    {"required": ["dateOfBirth", "noBirthTime"]}
+  ],
+  "$defs": {
+    "pillar": {
+      "type": "object",
+      "required": ["stem", "branch"],
+      "properties": {
+        "stem": {"type": "string", "enum": ["甲", "乙", "丙", "丁", "戊", "己", "庚", "辛", "壬", "癸"]},
+        "branch": {"type": "string", "enum": ["子", "丑", "寅", "卯", "辰", "巳", "午", "未", "申", "酉", "戌", "亥"]}
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}
