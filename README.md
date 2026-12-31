@@ -13,15 +13,23 @@ PDF 생성을 위해 Chrome 또는 Chromium이 필요합니다. 입력 형식은
 
 ## 웹 사이트 실행
 
-Docker와 WSL 환경에서는 `site` 폴더에서 실행합니다.
+Docker와 WSL 환경에서는 `site` 폴더의 시작 스크립트를 사용하면 됩니다.
+
+Windows에서는 `site/start-docker.bat`을 더블클릭하거나 다음 PowerShell 명령을 실행합니다.
+
+```powershell
+cd site
+.\start-docker.ps1 -OpenBrowser
+```
+
+WSL/Linux에서는 다음 명령을 실행합니다.
 
 ```bash
 cd site
-cp .env.example .env
-docker compose up --build
+./start-docker.sh
 ```
 
-브라우저에서 `http://localhost:18080`을 열면 출생 정보 입력, 결과 확인, PDF 다운로드를 사용할 수 있습니다. 포트가 겹치면 `.env`의 `HOST_PORT`를 바꿉니다.
+스크립트는 `.env`를 자동 준비하고 Docker Compose를 백그라운드로 빌드·실행한 뒤 `/api/health` 응답을 확인합니다. 브라우저에서 `http://localhost:18080`을 열면 출생 정보 입력, 결과 확인, PDF 다운로드를 사용할 수 있습니다. 포트가 겹치면 `.env`의 `HOST_PORT`를 바꿉니다.
 
 ## 포함 기능
 
@@ -33,4 +41,5 @@ docker compose up --build
 - A4 12페이지 PDF 다운로드
 
 결과는 입력된 출생 정보와 계산 규칙에 기반한 참고용 해석입니다. 건강, 법률, 고용, 주거, 신용, 재정과 관련된 중요한 결정은 별도의 전문 판단과 함께 검토하세요.
+
 

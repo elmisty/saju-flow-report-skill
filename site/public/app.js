@@ -30,8 +30,22 @@ if (birthTimeInput) {
 const birthDateInput = document.querySelector('input[name="date"]');
 if (birthDateInput) {
   const syncBirthDatePlaceholder = () => birthDateInput.closest('.date-input-wrap')?.classList.toggle('has-value', Boolean(birthDateInput.value));
-  birthDateInput.addEventListener('input', syncBirthDatePlaceholder);
-  birthDateInput.addEventListener('change', syncBirthDatePlaceholder);
+  const formatBirthDate = () => {
+    const digits = birthDateInput.value.replace(/\D/g, '').slice(0, 8);
+    const parts = [];
+    if (digits.length > 0) parts.push(digits.slice(0, 4));
+    if (digits.length > 4) parts.push(digits.slice(4, 6));
+    if (digits.length > 6) parts.push(digits.slice(6, 8));
+    birthDateInput.value = parts.join('-');
+    syncBirthDatePlaceholder();
+    birthDateInput.setCustomValidity('');
+  };
+  birthDateInput.addEventListener('input', formatBirthDate);
+  birthDateInput.addEventListener('change', formatBirthDate);
+  birthDateInput.addEventListener('blur', () => {
+    const valid = /^\d{4}-\d{2}-\d{2}$/.test(birthDateInput.value);
+    birthDateInput.setCustomValidity(valid ? '' : '생년월일을 YYYY-MM-DD 형식으로 입력해 주세요.');
+  });
   syncBirthDatePlaceholder();
 }
 function renderPillars(report) {
@@ -268,3 +282,5 @@ $('#download-pdf').addEventListener('click', async () => {
   catch(err){ alert(err.message); }
   finally { button.disabled=false; if(label) label.textContent='PDF'; else button.textContent='PDF 다운로드'; }
 });
+
+
