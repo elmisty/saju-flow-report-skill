@@ -33,3 +33,6 @@
   .section-card{padding:20px}
   .chapter>p,.chapter-hero>p,.section-card p,.mini-subsection p{font-size:13px}
 }
+
+[hidden]{display:none!important}
+
