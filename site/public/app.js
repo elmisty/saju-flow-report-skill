@@ -55,7 +55,7 @@ function sectionCard(section,index,chapterLabel) {
 
 function renderChapters(report) {
   const chapters=report.lifeReport.chapters.filter(chapter=>chapter.code!=='last_letter');
-  $('#chapters').innerHTML=chapters.map(chapter=>`<article class="chapter"><div class="eyebrow">${escapeHtml(chapter.label)}</div><h3>${escapeHtml(chapter.name)}</h3><p>${normalize(chapter.description)}</p>${chapter.hero?`<div class="chapter-hero"><p>${normalize(chapter.hero.intro)}</p><div class="hero-highlights">${chapter.hero.highlights.map(item=>`<div><strong>${escapeHtml(item.title)}</strong><span>${normalize(item.body)}</span></div>`).join('')}</div></div>`:''}<div class="section-cards">${chapter.sections.map((section,index)=>sectionCard(section,index,chapter.label)).join('')}</div></article>`).join('');
+  $('#chapters').innerHTML=chapters.map((chapter,chapterIndex)=>`<article class="chapter" id="chapter-${escapeHtml(chapter.code||chapterIndex)}"><div class="chapter-kicker"><div class="eyebrow">${escapeHtml(chapter.label)}</div><span class="chapter-count">${chapter.sections.length} cards</span></div><h3>${escapeHtml(chapter.name)}</h3><p>${normalize(chapter.description)}</p>${chapter.hero?`<div class="chapter-hero"><p>${normalize(chapter.hero.intro)}</p><div class="hero-highlights">${chapter.hero.highlights.map(item=>`<div><strong>${escapeHtml(item.title)}</strong><span>${normalize(item.body)}</span></div>`).join('')}</div></div>`:''}<div class="section-cards">${chapter.sections.map((section,index)=>sectionCard(section,index,chapter.label)).join('')}</div></article>`).join('');
 }
 
 function renderNewYear(report) {
@@ -67,10 +67,41 @@ function renderNewYear(report) {
   $('#newyear').innerHTML=`<div class="newyear-hero"><div class="eyebrow">THE FIRST SCENE OF 2027</div><h3>총운</h3><p>${normalize(fortune.overall)}</p><p class="muted">${normalize(fortune.chapters[0]?.content?.opportunity||'')}</p></div><div class="scores">${scores}</div><div class="fortune-grid">${cards}</div>`;
 }
 
+function initReportNav() {
+  const nav=document.querySelector('.report-nav');
+  if (!nav || nav.dataset.ready) return;
+  const links=[...nav.querySelectorAll('.report-nav-link')];
+  const targets=links.map(link=>document.querySelector(link.getAttribute('href'))).filter(Boolean);
+  const activate=id=>links.forEach(link=>{
+    const active=link.getAttribute('href')===`#${id}`;
+    link.classList.toggle('is-active',active);
+    if(active) link.setAttribute('aria-current','location'); else link.removeAttribute('aria-current');
+  });
+  links.forEach(link=>link.addEventListener('click',()=>activate(link.getAttribute('href').slice(1))));
+  if ('IntersectionObserver' in window) {
+    const observer=new IntersectionObserver(entries=>{
+      const visible=entries.filter(entry=>entry.isIntersecting).sort((a,b)=>a.boundingClientRect.top-b.boundingClientRect.top);
+      if (visible[0]) activate(visible[0].target.id);
+    },{rootMargin:'-120px 0px -58% 0px',threshold:[0,.1,.4]});
+    targets.forEach(target=>observer.observe(target));
+  }
+  nav.dataset.ready='true';
+}
+
+function initDisclosureState() {
+  document.querySelectorAll('.section-details').forEach(details=>{
+    const summary=details.querySelector('summary');
+    if (!summary) return;
+    const sync=()=>summary.setAttribute('aria-expanded',String(details.open));
+    sync();
+    details.addEventListener('toggle',sync);
+  });
+}
+
 function renderReport(report) {
   $('#report-name').textContent=report.input.name;
   $('#report-meta').textContent=`${report.input.normalizedBirth.year}.${String(report.input.normalizedBirth.month).padStart(2,'0')}.${String(report.input.normalizedBirth.day).padStart(2,'0')} · ${report.input.gender==='M'?'남성':'여성'} · ${report.input.calendarType==='SOLAR'?'양력':'음력'}`;
-  renderPillars(report); renderRadar(report.lifeReport.radar); renderTables(report); renderChapters(report); renderNewYear(report);
+  renderPillars(report); renderRadar(report.lifeReport.radar); renderTables(report); renderChapters(report); renderNewYear(report); initReportNav(); initDisclosureState();
   $('#intro').hidden=true; $('#report').hidden=false; window.scrollTo({top:0,behavior:'smooth'});
 }
 
