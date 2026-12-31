@@ -27,6 +27,13 @@ if (birthTimeInput) {
     birthTimeInput.setCustomValidity(valid ? '' : '출생 시각을 24시간 HH:mm 형식으로 입력해 주세요.');
   });
 }
+const birthDateInput = document.querySelector('input[name="date"]');
+if (birthDateInput) {
+  const syncBirthDatePlaceholder = () => birthDateInput.closest('.date-input-wrap')?.classList.toggle('has-value', Boolean(birthDateInput.value));
+  birthDateInput.addEventListener('input', syncBirthDatePlaceholder);
+  birthDateInput.addEventListener('change', syncBirthDatePlaceholder);
+  syncBirthDatePlaceholder();
+}
 function renderPillars(report) {
   const labels = {year:'년주', month:'월주', day:'일주', hour:'시주'};
   $('#pillars').innerHTML = Object.entries(report.evidence.pillars).map(([key, value]) => `<div class="pillar"><span>${labels[key]}</span><strong>${escapeHtml(value.ganzhi)}</strong><small>${escapeHtml(value.stem)} · ${escapeHtml(value.branch)}</small></div>`).join('');

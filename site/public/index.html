@@ -26,11 +26,11 @@
       <div class="section-heading"><div><div class="eyebrow">정보 입력</div><h2>출생 정보를 입력해 주세요</h2></div></div>
       <form id="report-form">
         <div class="form-grid">
-          <label>이름<input name="name" required maxlength="25" placeholder="예: 고구마"></label>
+          <label>이름<input name="name" required maxlength="25" placeholder="예: 홍길동"></label>
           <label>성별<select name="gender" required><option value="M">남성</option><option value="F">여성</option></select></label>
           <label>달력 종류<select name="calendarType"><option value="SOLAR">양력</option><option value="LUNAR">음력</option></select></label>
-          <label>생년월일<input name="date" type="date" required></label>
-          <label>출생 시각 (24시간)<input name="time" type="text" inputmode="numeric" pattern="(?:[01]\d|2[0-3]):[0-5]\d" placeholder="예: 02:50" maxlength="5" autocomplete="off" required></label>
+          <label>생년월일<span class="date-input-wrap"><input name="date" type="date" required><span class="date-input-placeholder" aria-hidden="true">예: 1993-08-19</span></span></label>
+          <label>출생 시각 (24시간)<input name="time" type="text" inputmode="numeric" pattern="(?:[01]\d|2[0-3]):[0-5]\d" placeholder="예: 14:20" maxlength="5" autocomplete="off" required></label>
           <label>시간대<select name="timeZone"><option value="Asia/Seoul">Asia/Seoul · 서울</option><option value="UTC">UTC · 협정 세계시</option><option value="Asia/Tokyo">Asia/Tokyo · 도쿄</option><option value="Asia/Shanghai">Asia/Shanghai · 상하이</option><option value="Asia/Singapore">Asia/Singapore · 싱가포르</option><option value="America/Los_Angeles">America/Los_Angeles · 로스앤젤레스</option><option value="America/New_York">America/New_York · 뉴욕</option><option value="Europe/London">Europe/London · 런던</option><option value="Europe/Paris">Europe/Paris · 파리</option><option value="Australia/Sydney">Australia/Sydney · 시드니</option></select></label>
         </div>
         <button class="primary" type="submit">내 리포트 열어보기</button>

@@ -226,6 +226,11 @@
 
 /* baseline and card row alignment */
 input,select{height:57px}
+.date-input-wrap{position:relative;display:block}
+.date-input-placeholder{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:#a18d80;font-size:14px;font-weight:400;pointer-events:none}
+.date-input-wrap input[type=date]::-webkit-datetime-edit,.date-input-wrap input[type=date]::-webkit-datetime-edit-text,.date-input-wrap input[type=date]::-webkit-datetime-edit-month-field,.date-input-wrap input[type=date]::-webkit-datetime-edit-day-field,.date-input-wrap input[type=date]::-webkit-datetime-edit-year-field{color:transparent}
+.date-input-wrap.has-value input[type=date]::-webkit-datetime-edit,.date-input-wrap.has-value input[type=date]::-webkit-datetime-edit-text,.date-input-wrap.has-value input[type=date]::-webkit-datetime-edit-month-field,.date-input-wrap.has-value input[type=date]::-webkit-datetime-edit-day-field,.date-input-wrap.has-value input[type=date]::-webkit-datetime-edit-year-field{color:var(--ink)}
+.date-input-wrap.has-value .date-input-placeholder{display:none}
 .section-cards,.fortune-grid{align-items:stretch;align-content:stretch}
 .section-card.card-news,.fortune-card{height:auto;align-self:stretch}
 #chapters{padding-bottom:52px}
