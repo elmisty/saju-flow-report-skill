@@ -49,8 +49,8 @@ function sectionCard(section,index,chapterLabel) {
   const leadPreview=leadParts.slice(0,2).join(' ') || leadSource;
   const remainingLead=leadParts.slice(2).join(' ');
   const subs=(section.subsections||[]).slice(0,3).map(item=>`<div class="mini-subsection"><strong>${escapeHtml(item.title)}</strong><p>${normalize(item.body)}</p></div>`).join('');
-  const details=`${remainingLead?`<div class="detail-lead"><strong>이어지는 해석</strong><p>${normalize(remainingLead)}</p></div>`:''}${section.resultTitle?`<div class="result-title">${escapeHtml(section.resultTitle)}</div>`:''}${section.summary?`<div class="summary-note"><strong>요약하자면</strong><p>${normalize(section.summary)}</p></div>`:''}${subs}${section.evidence?`<div class="detail-note"><strong>사주에서는</strong><p>${normalize(section.evidence)}</p></div>`:''}`;
-  return `<article class="section-card card-news"><div class="card-news-meta"><span>${escapeHtml(chapterLabel||'LIFE REPORT')}</span><span>${String(index+1).padStart(2,'0')}</span></div><h4>${escapeHtml(section.name)}</h4><p class="section-lead">${normalize(leadPreview)}</p>${details?`<details class="section-details"><summary>전체 해석과 근거 보기</summary>${details}</details>`:''}</article>`;
+  const cardContent=`${remainingLead?`<div class="detail-lead"><strong>이어지는 해석</strong><p>${normalize(remainingLead)}</p></div>`:''}${section.resultTitle?`<div class="result-title">${escapeHtml(section.resultTitle)}</div>`:''}${section.summary?`<div class="summary-note"><strong>요약하자면</strong><p>${normalize(section.summary)}</p></div>`:''}${subs}${section.evidence?`<div class="detail-note"><strong>사주에서는</strong><p>${normalize(section.evidence)}</p></div>`:''}`;
+  return `<article class="section-card card-news"><div class="card-news-meta"><span>${escapeHtml(chapterLabel||'LIFE REPORT')}</span><span>${String(index+1).padStart(2,'0')}</span></div><h4>${escapeHtml(section.name)}</h4><p class="section-lead">${normalize(leadPreview)}</p>${cardContent?`<div class="card-details">${cardContent}</div>`:''}</article>`;
 }
 
 function renderChapters(report) {
@@ -63,7 +63,7 @@ function renderNewYear(report) {
   const scoreItems=[['재물운',fortune.scores.wealth],['애정운',fortune.scores.love],['직장·명예운',fortune.scores.work],['건강운',fortune.scores.health],['인간관계·가족운',fortune.scores.relationships]];
   const scores=scoreItems.map(([label,score])=>`<div class="score"><span>${label}</span><strong>${score}점</strong><div class="score-track"><i style="width:${score}%"></i></div></div>`).join('');
   const chapters=fortune.chapters.filter(chapter=>!['monthly','closing'].includes(chapter.code));
-  const cards=chapters.map(chapter=>{const content=chapter.content||{};const summary=content.oneLine||content.rule||content.timing||content.move||content.habit||content.family||'';const parts=sentenceParts(summary);const preview=parts.slice(0,2).join(' ')||summary;const remaining=parts.slice(2).join(' ');const details=`${remaining?`<div class="detail-lead"><strong>이어지는 해석</strong><p>${normalize(remaining)}</p></div>`:''}${(chapter.detailItems||[]).slice(0,3).map(item=>`<div class="fortune-detail"><strong>${escapeHtml(item.title)}</strong><p>${normalize(item.body)}</p></div>`).join('')}`;return `<article class="fortune-card"><div class="eyebrow">${escapeHtml(chapter.label)}</div><h3>${escapeHtml(chapter.title)}</h3><p>${normalize(preview)}</p>${details?`<details class="section-details fortune-details"><summary>전체 해석과 근거 보기</summary>${details}</details>`:''}</article>`;}).join('');
+  const cards=chapters.map(chapter=>{const content=chapter.content||{};const summary=content.oneLine||content.rule||content.timing||content.move||content.habit||content.family||'';const parts=sentenceParts(summary);const preview=parts.slice(0,2).join(' ')||summary;const remaining=parts.slice(2).join(' ');const cardContent=`${remaining?`<div class="detail-lead"><strong>이어지는 해석</strong><p>${normalize(remaining)}</p></div>`:''}${(chapter.detailItems||[]).slice(0,3).map(item=>`<div class="fortune-detail"><strong>${escapeHtml(item.title)}</strong><p>${normalize(item.body)}</p></div>`).join('')}`;return `<article class="fortune-card"><div class="eyebrow">${escapeHtml(chapter.label)}</div><h3>${escapeHtml(chapter.title)}</h3><p>${normalize(preview)}</p>${cardContent?`<div class="card-details">${cardContent}</div>`:''}</article>`;}).join('');
   $('#newyear').innerHTML=`<div class="newyear-hero"><div class="eyebrow">THE FIRST SCENE OF 2027</div><h3>총운</h3><p>${normalize(fortune.overall)}</p><p class="muted">${normalize(fortune.chapters[0]?.content?.opportunity||'')}</p></div><div class="scores">${scores}</div><div class="fortune-grid">${cards}</div>`;
 }
 
@@ -88,20 +88,10 @@ function initReportNav() {
   nav.dataset.ready='true';
 }
 
-function initDisclosureState() {
-  document.querySelectorAll('.section-details').forEach(details=>{
-    const summary=details.querySelector('summary');
-    if (!summary) return;
-    const sync=()=>summary.setAttribute('aria-expanded',String(details.open));
-    sync();
-    details.addEventListener('toggle',sync);
-  });
-}
-
 function renderReport(report) {
   $('#report-name').textContent=report.input.name;
   $('#report-meta').textContent=`${report.input.normalizedBirth.year}.${String(report.input.normalizedBirth.month).padStart(2,'0')}.${String(report.input.normalizedBirth.day).padStart(2,'0')} · ${report.input.gender==='M'?'남성':'여성'} · ${report.input.calendarType==='SOLAR'?'양력':'음력'}`;
-  renderPillars(report); renderRadar(report.lifeReport.radar); renderTables(report); renderChapters(report); renderNewYear(report); initReportNav(); initDisclosureState();
+  renderPillars(report); renderRadar(report.lifeReport.radar); renderTables(report); renderChapters(report); renderNewYear(report); initReportNav();
   $('#intro').hidden=true; $('#report').hidden=false; window.scrollTo({top:0,behavior:'smooth'});
 }
 
