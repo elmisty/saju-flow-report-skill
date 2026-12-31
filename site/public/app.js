@@ -93,7 +93,7 @@ function updateLifeReaderUi() {
   $('#reader-progress-fill').style.width=`${((index+1)/total)*100}%`;
   $('#reader-prev').disabled=index===0;
   $('#reader-next').disabled=index===total-1;
-  $('#reader-toc-toggle').textContent=`${ordinal}. ${title} · 목차`;
+  $('#reader-toc-toggle').textContent='목차';
   lifeReaderChapters.forEach((item,itemIndex)=>{
     const active=itemIndex===index;
     item.hidden=!active;
