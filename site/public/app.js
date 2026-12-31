@@ -124,6 +124,18 @@ function initLifeReader() {
     });
     $('#reader-prev').addEventListener('click',()=>showLifeChapter(lifeReaderIndex-1));
     $('#reader-next').addEventListener('click',()=>showLifeChapter(lifeReaderIndex+1));
+    const sectionToggle=$('#reader-section-toggle');
+    const sectionMenu=$('#reader-section-menu');
+    sectionToggle?.addEventListener('click',()=>{
+      const willOpen=sectionMenu.hidden;
+      sectionMenu.hidden=!willOpen;
+      sectionToggle.setAttribute('aria-expanded',String(willOpen));
+    });
+    sectionMenu?.querySelectorAll('.reader-section-menu-item').forEach(item=>item.addEventListener('click',()=>{
+      showReportSection(Number(item.dataset.sectionIndex));
+      sectionMenu.hidden=true;
+      sectionToggle?.setAttribute('aria-expanded','false');
+    }));
     document.addEventListener('keydown',event=>{
       if ($('#report')?.hidden || (event.target instanceof Element && event.target.matches('input,select,textarea,button,a,[contenteditable="true"]'))) return;
       if (event.key==='ArrowLeft') { event.preventDefault(); showLifeChapter(lifeReaderIndex-1); }
@@ -134,6 +146,8 @@ function initLifeReader() {
   lifeReaderIndex=0;
   toc.hidden=true;
   $('#reader-toc-toggle').setAttribute('aria-expanded','false');
+  if ($('#reader-section-menu')) $('#reader-section-menu').hidden=true;
+  if ($('#reader-section-toggle')) $('#reader-section-toggle').setAttribute('aria-expanded','false');
   updateLifeReaderUi();
 }
 
@@ -161,6 +175,11 @@ function updateReportSectionUi() {
     const active=linkIndex===index;
     link.classList.toggle('is-active',active);
     if(active) link.setAttribute('aria-current','location'); else link.removeAttribute('aria-current');
+  });
+  document.querySelectorAll('.reader-section-menu-item').forEach((item,itemIndex)=>{
+    const active=itemIndex===index;
+    item.classList.toggle('is-active',active);
+    if(active) item.setAttribute('aria-current','location'); else item.removeAttribute('aria-current');
   });
   const names=['명식과 흐름','인생 리포트','2027 신년운세'];
   const ordinal=String(index+1).padStart(2,'0');
