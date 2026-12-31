@@ -41,8 +41,8 @@ function renderTables(report) {
 
 function sectionCard(section) {
   const subs=(section.subsections||[]).slice(0,3).map(item=>`<div class="mini-subsection"><strong>${escapeHtml(item.title)}</strong><p>${normalize(item.body)}</p></div>`).join('');
-  const details=`${subs}${section.evidence?`<div class="detail-note"><strong>사주에서는</strong><p>${normalize(section.evidence)}</p></div>`:''}`;
-  return `<article class="section-card"><h4>${escapeHtml(section.name)}</h4>${section.resultTitle?`<div class="result-title">${escapeHtml(section.resultTitle)}</div>`:''}<p class="section-lead">${normalize(section.lead||section.content)}</p>${section.summary?`<div class="summary-note"><strong>요약하자면</strong><p>${normalize(section.summary)}</p></div>`:''}${details?`<details class="section-details"><summary>근거와 세부 해석 보기</summary>${details}</details>`:''}</article>`;
+  const details=`${section.resultTitle?`<div class="result-title">${escapeHtml(section.resultTitle)}</div>`:''}${section.summary?`<div class="summary-note"><strong>요약하자면</strong><p>${normalize(section.summary)}</p></div>`:''}${subs}${section.evidence?`<div class="detail-note"><strong>사주에서는</strong><p>${normalize(section.evidence)}</p></div>`:''}`;
+  return `<article class="section-card"><h4>${escapeHtml(section.name)}</h4><p class="section-lead">${normalize(section.lead||section.content)}</p>${details?`<details class="section-details"><summary>요약과 근거를 더 자세히 보기</summary>${details}</details>`:''}</article>`;
 }
 
 function renderChapters(report) {
