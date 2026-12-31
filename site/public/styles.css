@@ -65,3 +65,13 @@
   .chapter>p,.chapter-hero>p,.section-card>.section-lead{font-size:14px}
   .section-card p,.mini-subsection p{font-size:13px}
 }
+/* accordion preview pass */
+.section-card>.section-lead{max-width:56ch}
+.detail-lead{border-top:1px solid #eee5dc;padding-top:16px;margin-top:2px}
+.detail-lead strong{display:block;font-size:11px;letter-spacing:.08em;color:var(--gold);margin-bottom:6px}
+.detail-lead p{font-size:14px;line-height:1.85}
+.section-details summary{font-size:12px;font-weight:700}
+@media(max-width:800px){
+  .section-card>.section-lead{max-width:48ch}
+  .detail-lead p{font-size:13px}
+}
