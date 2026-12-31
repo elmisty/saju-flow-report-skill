@@ -2,6 +2,8 @@ const $ = selector => document.querySelector(selector);
 const escapeHtml = value => String(value ?? '').replace(/[&<>'"]/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[char]));
 const normalize = value => escapeHtml(value).replaceAll('\n','<br>');
 let currentPayload = null;
+let lifeReaderChapters = [];
+let lifeReaderIndex = 0;
 
 function formPayload(form) {
   const data = new FormData(form);
@@ -55,7 +57,82 @@ function sectionCard(section,index,chapterLabel) {
 
 function renderChapters(report) {
   const chapters=report.lifeReport.chapters.filter(chapter=>chapter.code!=='last_letter');
-  $('#chapters').innerHTML=chapters.map((chapter,chapterIndex)=>`<article class="chapter" id="chapter-${escapeHtml(chapter.code||chapterIndex)}"><div class="chapter-kicker"><div class="eyebrow">${escapeHtml(chapter.label)}</div><span class="chapter-count">${chapter.sections.length} cards</span></div><h3>${escapeHtml(chapter.name)}</h3><p>${normalize(chapter.description)}</p>${chapter.hero?`<div class="chapter-hero"><p>${normalize(chapter.hero.intro)}</p><div class="hero-highlights">${chapter.hero.highlights.map(item=>`<div><strong>${escapeHtml(item.title)}</strong><span>${normalize(item.body)}</span></div>`).join('')}</div></div>`:''}<div class="section-cards">${chapter.sections.map((section,index)=>sectionCard(section,index,chapter.label)).join('')}</div></article>`).join('');
+  $('#chapters').innerHTML=chapters.map((chapter,chapterIndex)=>`<article class="chapter${chapterIndex===0?' is-current':''}" id="chapter-${escapeHtml(chapter.code||chapterIndex)}" aria-label="${escapeHtml(chapter.label)} ${escapeHtml(chapter.name)}"${chapterIndex?' hidden':''}><div class="chapter-kicker"><div class="eyebrow">${escapeHtml(chapter.label)}</div><span class="chapter-count">${chapter.sections.length} cards</span></div><h3>${escapeHtml(chapter.name)}</h3><p>${normalize(chapter.description)}</p>${chapter.hero?`<div class="chapter-hero"><p>${normalize(chapter.hero.intro)}</p><div class="hero-highlights">${chapter.hero.highlights.map(item=>`<div><strong>${escapeHtml(item.title)}</strong><span>${normalize(item.body)}</span></div>`).join('')}</div></div>`:''}<div class="section-cards">${chapter.sections.map((section,index)=>sectionCard(section,index,chapter.label)).join('')}</div></article>`).join('');
+  initLifeReader();
+}
+
+function updateLifeReaderUi() {
+  const total=lifeReaderChapters.length;
+  if (!total) return;
+  const index=Math.max(0,Math.min(lifeReaderIndex,total-1));
+  const chapter=lifeReaderChapters[index];
+  const label=chapter.querySelector('.eyebrow')?.textContent?.trim()||`PART ${String(index+1).padStart(2,'0')}`;
+  const title=chapter.querySelector('h3')?.textContent?.trim()||'';
+  const ordinal=String(index+1).padStart(2,'0');
+  const totalLabel=String(total).padStart(2,'0');
+  $('#reader-part-label').textContent=label;
+  $('#reader-part-title').textContent=title;
+  $('#reader-progress-label').textContent=`${ordinal} / ${totalLabel}`;
+  $('#reader-progress-name').textContent=title;
+  $('#reader-footer-progress').textContent=`${ordinal} / ${totalLabel}`;
+  $('#reader-progress-fill').style.width=`${((index+1)/total)*100}%`;
+  $('#reader-prev').disabled=index===0;
+  $('#reader-next').disabled=index===total-1;
+  $('#reader-toc-toggle').textContent=`${ordinal}. ${title} · 목차`;
+  lifeReaderChapters.forEach((item,itemIndex)=>{
+    const active=itemIndex===index;
+    item.hidden=!active;
+    item.classList.toggle('is-current',active);
+    item.setAttribute('aria-hidden',String(!active));
+  });
+  document.querySelectorAll('.reader-toc-item').forEach((item,itemIndex)=>{
+    const active=itemIndex===index;
+    item.classList.toggle('is-active',active);
+    if(active) item.setAttribute('aria-current','step'); else item.removeAttribute('aria-current');
+  });
+}
+
+function showLifeChapter(index,scroll=true) {
+  if (!lifeReaderChapters.length) return;
+  lifeReaderIndex=Math.max(0,Math.min(Number(index)||0,lifeReaderChapters.length-1));
+  updateLifeReaderUi();
+  if (scroll) $('#life-reader').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+function initLifeReader() {
+  const reader=$('#life-reader');
+  if (!reader) return;
+  lifeReaderChapters=[...document.querySelectorAll('#chapters .chapter')];
+  const toc=$('#reader-toc');
+  toc.innerHTML=lifeReaderChapters.map((chapter,index)=>{
+    const label=chapter.querySelector('.eyebrow')?.textContent?.trim()||`PART ${String(index+1).padStart(2,'0')}`;
+    const title=chapter.querySelector('h3')?.textContent?.trim()||'';
+    return `<button class="reader-toc-item" type="button" role="menuitem" data-reader-index="${index}"><span>${String(index+1).padStart(2,'0')}</span><strong>${escapeHtml(label)}</strong><small>${escapeHtml(title)}</small></button>`;
+  }).join('');
+  toc.querySelectorAll('.reader-toc-item').forEach(button=>button.addEventListener('click',()=>{
+    showLifeChapter(button.dataset.readerIndex);
+    toc.hidden=true;
+    $('#reader-toc-toggle').setAttribute('aria-expanded','false');
+  }));
+  if (!reader.dataset.ready) {
+    $('#reader-toc-toggle').addEventListener('click',()=>{
+      const willOpen=toc.hidden;
+      toc.hidden=!willOpen;
+      $('#reader-toc-toggle').setAttribute('aria-expanded',String(willOpen));
+    });
+    $('#reader-prev').addEventListener('click',()=>showLifeChapter(lifeReaderIndex-1));
+    $('#reader-next').addEventListener('click',()=>showLifeChapter(lifeReaderIndex+1));
+    document.addEventListener('keydown',event=>{
+      if ($('#report')?.hidden || (event.target instanceof Element && event.target.matches('input,select,textarea,button,a,[contenteditable="true"]'))) return;
+      if (event.key==='ArrowLeft') { event.preventDefault(); showLifeChapter(lifeReaderIndex-1); }
+      if (event.key==='ArrowRight') { event.preventDefault(); showLifeChapter(lifeReaderIndex+1); }
+    });
+    reader.dataset.ready='true';
+  }
+  lifeReaderIndex=0;
+  toc.hidden=true;
+  $('#reader-toc-toggle').setAttribute('aria-expanded','false');
+  updateLifeReaderUi();
 }
 
 function renderNewYear(report) {

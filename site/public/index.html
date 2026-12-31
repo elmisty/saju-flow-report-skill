@@ -69,7 +69,22 @@
 
       <article class="panel month-panel"><div class="section-heading"><div><div class="eyebrow">WOLWOON · 2027</div><h3>열두 달의 리듬</h3></div><span class="badge">집중 · 보완 · 조율</span></div><div id="months" class="month-grid"></div></article>
 
-      <section id="life-chapters" class="chapter-section"><div class="eyebrow">LIFE REPORT</div><h2>나라는 사람부터 마지막 장면까지</h2><div id="chapters"></div></section>
+      <section id="life-chapters" class="chapter-section"><div class="eyebrow">LIFE REPORT</div><h2>나라는 사람부터 마지막 장면까지</h2><div id="life-reader" class="life-reader">
+        <div class="reader-toolbar-wrap">
+          <div class="reader-toolbar" aria-label="인생 리포트 탐색">
+            <div class="reader-toolbar-copy"><span id="reader-part-label" class="reader-part-label">PART 01</span><strong id="reader-part-title">나라는 사람</strong></div>
+            <button id="reader-toc-toggle" class="reader-toc-toggle" type="button" aria-expanded="false" aria-controls="reader-toc">목차 열기</button>
+          </div>
+          <div id="reader-toc" class="reader-toc" role="menu" hidden></div>
+        </div>
+        <div class="reader-progress-row" aria-live="polite"><span id="reader-progress-label">01 / 05</span><div class="reader-progress-track" aria-hidden="true"><span id="reader-progress-fill"></span></div><span id="reader-progress-name">나라는 사람</span></div>
+        <div id="chapters"></div>
+        <div class="reader-footer" aria-label="파트 이동">
+          <button id="reader-prev" class="reader-nav-button" type="button">이전 파트</button>
+          <span id="reader-footer-progress">01 / 05</span>
+          <button id="reader-next" class="reader-nav-button primary" type="button">다음 파트</button>
+        </div>
+      </div></section>
 
       <section id="newyear-section" class="newyear-section"><div class="eyebrow">NEW YEAR FORTUNE · 2027</div><h2>2027년을 위한 맞춤 신년운세</h2><div id="newyear"></div></section>
     </section>
