@@ -219,8 +219,6 @@ function initReportSections() {
 }
 
 function renderReport(report) {
-  $('#report-name').textContent=report.input.name;
-  $('#report-meta').textContent=`${report.input.normalizedBirth.year}.${String(report.input.normalizedBirth.month).padStart(2,'0')}.${String(report.input.normalizedBirth.day).padStart(2,'0')} · ${report.input.gender==='M'?'남성':'여성'} · ${report.input.calendarType==='SOLAR'?'양력':'음력'}`;
   renderPillars(report); renderRadar(report.lifeReport.radar); renderTables(report); renderChapters(report); renderNewYear(report); initReportSections();
   $('#intro').hidden=true; $('#report').hidden=false; window.scrollTo({top:0,behavior:'smooth'});
 }
