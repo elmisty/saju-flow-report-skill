@@ -168,6 +168,9 @@
 .reader-toc-item>span{display:grid;place-items:center;width:27px;height:27px;border-radius:50%;background:#f1e5da;color:#a07855;font-family:"Noto Serif KR",serif;font-size:12px}
 .reader-toc-item strong{font-size:12px;line-height:1.3}
 .reader-toc-item small{display:block;margin-top:2px;color:#a18d80;font-size:10px}
+.reader-toc-item{grid-template-columns:30px minmax(0,1fr);grid-template-rows:auto auto;gap:2px 9px}
+.reader-toc-item>span{grid-row:1 / span 2}
+.reader-toc-item>strong,.reader-toc-item>small{grid-column:2}
 .reader-toc-item:hover,.reader-toc-item.is-active{background:#f6e9dc;border-color:#dfc3a8}
 .reader-toc-item.is-active>span{background:var(--coffee);color:#fffaf4}
 .chapter-section #chapters .chapter{margin-top:16px}
